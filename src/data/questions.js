@@ -1087,7 +1087,7 @@ export const MY_NOTES_TOPICS = [
     desc: 'Glorious / Bloodless Revolution, Bill of Rights, Stuart Dynasty & Industrial Revolution',
     color: '#6366f1',
     section: 'Classroom Notes',
-    sectionMarks: '27 Qs'
+    sectionMarks: '25 Qs'
   },
   {
     id: 'my_notes_american_rev',
@@ -1098,7 +1098,7 @@ export const MY_NOTES_TOPICS = [
     desc: '13 Colonies, Boston Tea Party, Declaration of Independence & Constitution',
     color: '#3b82f6',
     section: 'Classroom Notes',
-    sectionMarks: '27 Qs'
+    sectionMarks: '22 Qs'
   },
   {
     id: 'my_notes_french_rev',
@@ -1109,7 +1109,7 @@ export const MY_NOTES_TOPICS = [
     desc: 'Bourbon Dynasty, Estates, Tennis Court Oath, Bastille, Reign of Terror, Napoleon & Joan of Arc',
     color: '#ec4899',
     section: 'Classroom Notes',
-    sectionMarks: '27 Qs'
+    sectionMarks: '51 Qs'
   },
   {
     id: 'my_notes_latin_rev',
@@ -1120,7 +1120,29 @@ export const MY_NOTES_TOPICS = [
     desc: 'Simon Bolivar, San Martin, Mestizoes & Machu Picchu',
     color: '#f59e0b',
     section: 'Classroom Notes',
-    sectionMarks: '27 Qs'
+    sectionMarks: '13 Qs'
+  },
+  {
+    id: 'my_notes_russian_rev',
+    name: 'റഷ്യൻ വിപ്ലവം (1917)',
+    englishName: 'Russian Revolution (1917), Lenin & USSR',
+    category: 'revision',
+    icon: '🚩',
+    desc: 'Romanov Dynasty, Bloody Sunday, February & October Revolutions, Lenin, NEP, USSR & Five Year Plans',
+    color: '#ef4444',
+    section: 'Classroom Notes',
+    sectionMarks: '24 Qs'
+  },
+  {
+    id: 'my_notes_chinese_rev',
+    name: 'ചൈനീസ് വിപ്ലവം (1911 & 1949)',
+    englishName: 'Chinese Revolution (1911 & 1949), Sun Yat-sen & Mao Zedong',
+    category: 'revision',
+    icon: '🐉',
+    desc: 'Manchu Dynasty, Opium Wars, Open Door Policy, Boxer Rebellion, Sun Yat-sen, Long March & PRC (1949)',
+    color: '#dc2626',
+    section: 'Classroom Notes',
+    sectionMarks: '14 Qs'
   },
   // SCERT Chapters
   {

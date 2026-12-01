@@ -9,8 +9,17 @@ export default function RevisionDashboard({
   onToggleScertMaths,
   onStartTopic
 }) {
-  const [activeTab, setActiveTab] = useState('scert'); // Default to 'scert' or 'topics'
+  const [activeTab, setActiveTab] = useState('scert'); // 'scert', 'ncert', or 'topics'
+  const [selectedScertClass, setSelectedScertClass] = useState('all'); // 'all' or 5..10
+  const [selectedNcertClass, setSelectedNcertClass] = useState('all'); // 'all', 11, or 12
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'completed', 'pending'
   const [searchQuery, setSearchQuery] = useState('');
+
+  const SCERT_CLASSES = [5, 6, 7, 8, 9, 10];
+  const NCERT_CLASSES = [
+    { num: 11, label: 'Plus One' },
+    { num: 12, label: 'Plus Two' }
+  ];
 
   // Helper to identify maths/numerical questions
   const isQuestionMaths = (q) => {
@@ -27,59 +36,124 @@ export default function RevisionDashboard({
     });
   }, [questionBank, scertIncludeMaths]);
 
-  // Split topics into Classroom Notes and SCERT Chapters
+  // Split topics into Classroom Notes, SCERT Chapters, and NCERT Chapters
   const classroomTopics = useMemo(() => {
-    return topics.filter(t => t.category !== 'scert');
+    return topics.filter(t => t.category !== 'scert' && t.category !== 'ncert');
   }, [topics]);
 
   const scertChapters = useMemo(() => {
     return topics.filter(t => t.category === 'scert');
   }, [topics]);
 
-  // Overall Stats
-  const totalQuestions = activeQuestionBank.length;
-  const masteredCount = activeQuestionBank.filter(q => userSolvedSet.has(q.id)).length;
-  const overallPercent = totalQuestions > 0 ? Math.round((masteredCount / totalQuestions) * 100) : 0;
+  const ncertChapters = useMemo(() => {
+    return topics.filter(t => t.category === 'ncert');
+  }, [topics]);
 
-  const classroomTotalQs = useMemo(() => {
-    const ids = new Set(classroomTopics.map(t => t.id));
-    return activeQuestionBank.filter(q => ids.has(q.topic)).length;
-  }, [classroomTopics, activeQuestionBank]);
+  // Progress helper per chapter / topic
+  const getTopicProgress = (topicId) => {
+    const qs = activeQuestionBank.filter(q => q.topic === topicId);
+    const total = qs.length;
+    const solved = qs.filter(q => userSolvedSet.has(q.id)).length;
+    const percent = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
+    return { total, solved, percent, isCompleted: total > 0 && solved === total };
+  };
 
-  const scertTotalQs = useMemo(() => {
-    const ids = new Set(scertChapters.map(t => t.id));
-    return activeQuestionBank.filter(q => ids.has(q.topic)).length;
-  }, [scertChapters, activeQuestionBank]);
+  // Active tab scope for Hero Stats & Completed/Pending counters
+  const activeScopeTopics = useMemo(() => {
+    if (activeTab === 'scert') {
+      return selectedScertClass === 'all'
+        ? scertChapters
+        : scertChapters.filter(c => Number(c.classNum) === Number(selectedScertClass));
+    }
+    if (activeTab === 'ncert') {
+      return selectedNcertClass === 'all'
+        ? ncertChapters
+        : ncertChapters.filter(c => Number(c.classNum) === Number(selectedNcertClass));
+    }
+    return classroomTopics;
+  }, [activeTab, selectedScertClass, selectedNcertClass, scertChapters, ncertChapters, classroomTopics]);
+
+  const tabStats = useMemo(() => {
+    const ids = new Set(activeScopeTopics.map(t => t.id));
+    const scopeQs = activeQuestionBank.filter(q => ids.has(q.topic));
+    const totalQs = scopeQs.length;
+    const solvedQs = scopeQs.filter(q => userSolvedSet.has(q.id)).length;
+    const masteryPercent = totalQs > 0 ? Math.round((solvedQs / totalQs) * 100) : 0;
+    let completed = 0;
+    activeScopeTopics.forEach(t => {
+      const qs = activeQuestionBank.filter(q => q.topic === t.id);
+      if (qs.length > 0 && qs.every(q => userSolvedSet.has(q.id))) completed += 1;
+    });
+    const pending = Math.max(0, activeScopeTopics.length - completed);
+    return {
+      totalQs,
+      solvedQs,
+      masteryPercent,
+      totalItems: activeScopeTopics.length,
+      completed,
+      pending
+    };
+  }, [activeScopeTopics, activeQuestionBank, userSolvedSet]);
 
   const totalScertMathsCount = useMemo(() => {
     const ids = new Set(scertChapters.map(t => t.id));
     return questionBank.filter(q => ids.has(q.topic) && isQuestionMaths(q)).length;
   }, [scertChapters, questionBank]);
 
+  const matchesStatusFilter = (topicId) => {
+    if (statusFilter === 'all') return true;
+    const { isCompleted } = getTopicProgress(topicId);
+    return statusFilter === 'completed' ? isCompleted : !isCompleted;
+  };
+
   // Filter Classroom Topics
   const filteredClassroomTopics = useMemo(() => {
-    if (!searchQuery.trim()) return classroomTopics;
+    let list = classroomTopics.filter(t => matchesStatusFilter(t.id));
+    if (!searchQuery.trim()) return list;
     const q = searchQuery.trim().toLowerCase();
-    return classroomTopics.filter(topic => {
+    return list.filter(topic => {
       const matchName = String(topic.name || '').toLowerCase().includes(q);
       const matchEng = String(topic.englishName || '').toLowerCase().includes(q);
       const matchDesc = String(topic.desc || '').toLowerCase().includes(q);
       return matchName || matchEng || matchDesc;
     });
-  }, [classroomTopics, searchQuery]);
+  }, [classroomTopics, searchQuery, statusFilter, activeQuestionBank, userSolvedSet]);
 
-  // Filter SCERT Chapters
+  // Filter SCERT Chapters by selected class (Std 5–10), status, and search query
   const filteredScertChapters = useMemo(() => {
-    if (!searchQuery.trim()) return scertChapters;
+    let list = scertChapters;
+    if (selectedScertClass !== 'all') {
+      list = list.filter(topic => Number(topic.classNum) === Number(selectedScertClass));
+    }
+    list = list.filter(t => matchesStatusFilter(t.id));
+    if (!searchQuery.trim()) return list;
     const q = searchQuery.trim().toLowerCase();
-    return scertChapters.filter(topic => {
+    return list.filter(topic => {
       const matchStd = String(topic.std || '').toLowerCase().includes(q);
       const matchName = String(topic.name || '').toLowerCase().includes(q);
       const matchEng = String(topic.englishName || '').toLowerCase().includes(q);
       const matchDesc = String(topic.desc || '').toLowerCase().includes(q);
       return matchStd || matchName || matchEng || matchDesc;
     });
-  }, [scertChapters, searchQuery]);
+  }, [scertChapters, selectedScertClass, searchQuery, statusFilter, activeQuestionBank, userSolvedSet]);
+
+  // Filter NCERT Chapters by selected class (Plus One / Plus Two), status, and search query
+  const filteredNcertChapters = useMemo(() => {
+    let list = ncertChapters;
+    if (selectedNcertClass !== 'all') {
+      list = list.filter(topic => Number(topic.classNum) === Number(selectedNcertClass));
+    }
+    list = list.filter(t => matchesStatusFilter(t.id));
+    if (!searchQuery.trim()) return list;
+    const q = searchQuery.trim().toLowerCase();
+    return list.filter(topic => {
+      const matchStd = String(topic.std || '').toLowerCase().includes(q);
+      const matchName = String(topic.name || '').toLowerCase().includes(q);
+      const matchEng = String(topic.englishName || '').toLowerCase().includes(q);
+      const matchDesc = String(topic.desc || '').toLowerCase().includes(q);
+      return matchStd || matchName || matchEng || matchDesc;
+    });
+  }, [ncertChapters, selectedNcertClass, searchQuery, statusFilter, activeQuestionBank, userSolvedSet]);
 
   return (
     <div className="blueprint-dashboard-page revision-dashboard-page">
@@ -101,42 +175,80 @@ export default function RevisionDashboard({
 
           <div className="blueprint-hero-stats">
             <div className="hero-stat-card">
-              <span className="hero-stat-label">Total Questions</span>
-              <strong className="hero-stat-value">{totalQuestions.toLocaleString()} Qs</strong>
+              <span className="hero-stat-label">
+                {activeTab === 'scert' ? 'SCERT Questions' : activeTab === 'ncert' ? 'NCERT Questions' : 'Topic Questions'}
+              </span>
+              <strong className="hero-stat-value">{tabStats.totalQs.toLocaleString()} Qs</strong>
             </div>
             <div className="hero-stat-card">
               <span className="hero-stat-label">Questions Learned</span>
-              <strong className="hero-stat-value">{masteredCount} / {totalQuestions}</strong>
+              <strong className="hero-stat-value">{tabStats.solvedQs} / {tabStats.totalQs}</strong>
             </div>
             <div className="hero-stat-card">
-              <span className="hero-stat-label">Active Chapters</span>
-              <strong className="hero-stat-value">{topics.length} Chapters</strong>
+              <span className="hero-stat-label">
+                {activeTab === 'topics' ? 'Topics Completed' : 'Chapters Completed'}
+              </span>
+              <strong className="hero-stat-value">{tabStats.completed} / {tabStats.totalItems}</strong>
             </div>
             <div className="hero-stat-card">
-              <span className="hero-stat-label">Overall Mastery</span>
-              <strong className="hero-stat-value">{overallPercent}%</strong>
+              <span className="hero-stat-label">Mastery</span>
+              <strong className="hero-stat-value">{tabStats.masteryPercent}%</strong>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2 Options Switcher: SCERT and Topics */}
+      {/* 3 Options Switcher: SCERT, NCERT and Topics */}
       <div className="blueprint-filter-tabs" style={{ overflowX: 'visible' }}>
         <button
           type="button"
           className={`bp-tab-btn ${activeTab === 'scert' ? 'active' : ''}`}
-          onClick={() => setActiveTab('scert')}
+          onClick={() => { setActiveTab('scert'); setStatusFilter('all'); }}
         >
           SCERT
         </button>
         <button
           type="button"
+          className={`bp-tab-btn ${activeTab === 'ncert' ? 'active' : ''}`}
+          onClick={() => { setActiveTab('ncert'); setStatusFilter('all'); }}
+        >
+          NCERT
+        </button>
+        <button
+          type="button"
           className={`bp-tab-btn ${activeTab === 'topics' ? 'active' : ''}`}
-          onClick={() => setActiveTab('topics')}
+          onClick={() => { setActiveTab('topics'); setStatusFilter('all'); }}
         >
           Topics
         </button>
       </div>
+
+      {/* Status Filter Row: All / Completed / Pending (applies to SCERT, NCERT & Topics) */}
+      {tabStats.totalItems > 0 && (
+        <div className="revision-status-filter-row">
+          <button
+            type="button"
+            className={`rev-status-pill ${statusFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('all')}
+          >
+            All ({tabStats.totalItems})
+          </button>
+          <button
+            type="button"
+            className={`rev-status-pill completed ${statusFilter === 'completed' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('completed')}
+          >
+            Completed ({tabStats.completed})
+          </button>
+          <button
+            type="button"
+            className={`rev-status-pill pending ${statusFilter === 'pending' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('pending')}
+          >
+            Pending ({tabStats.pending})
+          </button>
+        </div>
+      )}
 
       {/* Integrated Live Search Bar */}
       <div className="revision-search-toolbar">
@@ -148,6 +260,8 @@ export default function RevisionDashboard({
             placeholder={
               activeTab === 'topics'
                 ? "Search topics in English or Malayalam (e.g. French, Napoleon, അമേരിക്ക, Simon Bolivar, 1688)..."
+                : activeTab === 'ncert'
+                ? "Search NCERT chapters (Plus One, Plus Two)..."
                 : "Search SCERT textbooks (e.g. Std 9, Std 10, പ്രവൃത്തി, ഊർജ്ജം, യാന്ത്രികലാഭം, Physics)..."
             }
             value={searchQuery}
@@ -168,6 +282,8 @@ export default function RevisionDashboard({
           <div className="retrain-results-counter">
             {activeTab === 'topics'
               ? `${filteredClassroomTopics.length} of ${classroomTopics.length} topics`
+              : activeTab === 'ncert'
+              ? `${filteredNcertChapters.length} of ${ncertChapters.length} chapters`
               : `${filteredScertChapters.length} of ${scertChapters.length} chapters`}
           </div>
         )}
@@ -224,8 +340,6 @@ export default function RevisionDashboard({
                       <span className="bp-topic-marks-pill">{total} Qs</span>
                     </div>
 
-                    <p className="bp-topic-details">{topic.desc}</p>
-
                     <div className="revision-card-progress-section">
                       <div className="revision-card-progress-labels">
                         <span className="revision-card-learned-text">
@@ -261,20 +375,188 @@ export default function RevisionDashboard({
         </div>
       )}
 
+      {/* TAB: NCERT TEXTBOOKS (PLUS ONE & PLUS TWO) */}
+      {activeTab === 'ncert' && (
+        <div className="scert-dashboard-view">
+          <div className="bp-section-card">
+            <div className="bp-section-header">
+              <div className="bp-section-title-wrap">
+                <h2 className="bp-section-title">
+                  {selectedNcertClass === 'all'
+                    ? 'NCERT Textbooks (Plus One & Plus Two)'
+                    : selectedNcertClass === 11
+                    ? 'NCERT Plus One'
+                    : 'NCERT Plus Two'}
+                </h2>
+                <p className="bp-section-desc">
+                  NCERT Class 11 (Plus One) and Class 12 (Plus Two) textbook chapters for Degree & Plus Two level Kerala PSC exams.
+                </p>
+              </div>
+              <span className="bp-section-badge badge-gk" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+                {filteredNcertChapters.length} {filteredNcertChapters.length === 1 ? 'Chapter' : 'Chapters'}
+              </span>
+            </div>
+
+            {/* NCERT Plus One & Plus Two Filter Tabs */}
+            <div className="scert-class-tabs">
+              <button
+                type="button"
+                className={`scert-class-tab-btn ${selectedNcertClass === 'all' ? 'active' : ''}`}
+                onClick={() => setSelectedNcertClass('all')}
+              >
+                <span>All</span>
+                {ncertChapters.length > 0 && <span className="scert-class-count">{ncertChapters.length}</span>}
+              </button>
+              {NCERT_CLASSES.map(({ num, label }) => {
+                const count = ncertChapters.filter(c => Number(c.classNum) === num).length;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    className={`scert-class-tab-btn ${selectedNcertClass === num ? 'active' : ''} ${count === 0 ? 'empty' : ''}`}
+                    onClick={() => setSelectedNcertClass(num)}
+                  >
+                    <span>{label}</span>
+                    {count > 0 && <span className="scert-class-count">{count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {filteredNcertChapters.length === 0 ? (
+              <div className="revision-empty-search">
+                {searchQuery ? (
+                  <>
+                    <p>No NCERT chapters matching <strong>"{searchQuery}"</strong></p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary bp-tab-btn"
+                      onClick={() => setSearchQuery('')}
+                    >
+                      Clear Search
+                    </button>
+                  </>
+                ) : (
+                  <p>
+                    No chapters added for{' '}
+                    <strong>
+                      {selectedNcertClass === 'all'
+                        ? 'NCERT (Plus One & Plus Two)'
+                        : selectedNcertClass === 11
+                        ? 'Plus One'
+                        : 'Plus Two'}
+                    </strong>{' '}
+                    yet.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="bp-topics-grid">
+                {filteredNcertChapters.map((chapter) => {
+                  const chapterQuestions = activeQuestionBank.filter(q => q.topic === chapter.id);
+                  const total = chapterQuestions.length;
+                  const solved = chapterQuestions.filter(q => userSolvedSet.has(q.id)).length;
+                  const chapterPercent = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
+
+                  return (
+                    <div key={chapter.id} className="bp-topic-card revision-bp-card" style={{ borderLeft: '3px solid #10b981' }}>
+                      <div className="bp-topic-top">
+                        <div className="bp-topic-identity">
+                          <span className="bp-topic-num-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+                            {chapter.std || 'NCERT'}
+                          </span>
+                          <div className="bp-topic-title-group">
+                            <div className="bp-topic-subtag">{chapter.subjectTag || chapter.section || chapter.std}</div>
+                            <h3 className="bp-topic-title">{chapter.name}</h3>
+                            {chapter.englishName && (
+                              <div className="bp-topic-eng-title">{chapter.englishName}</div>
+                            )}
+                          </div>
+                        </div>
+                        <span className="bp-topic-marks-pill" style={{ color: '#10b981', background: 'rgba(16, 185, 129, 0.1)' }}>
+                          {total} Qs
+                        </span>
+                      </div>
+
+                      <div className="revision-card-progress-section">
+                        <div className="revision-card-progress-labels">
+                          <span className="revision-card-learned-text">
+                            <strong className="learned-highlight">{solved}</strong> / {total} Learned
+                          </span>
+                          <span className="revision-card-percent-text">{chapterPercent}%</span>
+                        </div>
+                        <div className="revision-card-progress-bar">
+                          <div
+                            className="revision-card-progress-fill"
+                            style={{ width: `${chapterPercent}%`, background: 'linear-gradient(90deg, #10b981, #34d399)' }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="bp-topic-footer">
+                        <span className="bp-topic-count">{total} Qs available</span>
+                        <button
+                          type="button"
+                          className="bp-practice-action-btn"
+                          style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
+                          onClick={() => onStartTopic(chapter.id)}
+                          title={`Start practicing ${chapter.name}`}
+                        >
+                          <span>Practice</span>
+                          <ArrowRightIcon size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* TAB 2: SCERT TEXTBOOKS */}
       {activeTab === 'scert' && (
         <div className="scert-dashboard-view">
           <div className="bp-section-card">
             <div className="bp-section-header">
               <div className="bp-section-title-wrap">
-                <h2 className="bp-section-title">SCERT Textbooks</h2>
+                <h2 className="bp-section-title">
+                  {selectedScertClass === 'all' ? 'SCERT Textbooks (Class 5–10)' : `SCERT Class ${selectedScertClass}`}
+                </h2>
                 <p className="bp-section-desc">
                   Official SCERT syllabus textbook chapters with comprehensive theory, concepts & verified Kerala PSC arithmetic numerical problems.
                 </p>
               </div>
               <span className="bp-section-badge badge-gk" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
-                {filteredScertChapters.length} Chapters Active
+                {filteredScertChapters.length} {filteredScertChapters.length === 1 ? 'Chapter' : 'Chapters'}
               </span>
+            </div>
+
+            {/* SCERT Class 5 to 10 Filter Tabs */}
+            <div className="scert-class-tabs">
+              <button
+                type="button"
+                className={`scert-class-tab-btn ${selectedScertClass === 'all' ? 'active' : ''}`}
+                onClick={() => setSelectedScertClass('all')}
+              >
+                <span>All</span>
+                <span className="scert-class-count">{scertChapters.length}</span>
+              </button>
+              {SCERT_CLASSES.map((cls) => {
+                const count = scertChapters.filter(c => Number(c.classNum) === cls).length;
+                return (
+                  <button
+                    key={cls}
+                    type="button"
+                    className={`scert-class-tab-btn ${selectedScertClass === cls ? 'active' : ''} ${count === 0 ? 'empty' : ''}`}
+                    onClick={() => setSelectedScertClass(cls)}
+                  >
+                    <span>Class {cls}</span>
+                    {count > 0 && <span className="scert-class-count">{count}</span>}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Maths & Numerical Problems Toggle Row */}
@@ -304,14 +586,43 @@ export default function RevisionDashboard({
 
             {filteredScertChapters.length === 0 ? (
               <div className="revision-empty-search">
-                <p>No SCERT chapters matching <strong>"{searchQuery}"</strong></p>
-                <button
-                  type="button"
-                  className="btn btn-secondary bp-tab-btn"
-                  onClick={() => setSearchQuery('')}
-                >
-                  Clear Search
-                </button>
+                {searchQuery ? (
+                  <>
+                    <p>
+                      No SCERT chapters matching <strong>"{searchQuery}"</strong>
+                      {selectedScertClass !== 'all' ? ` in Class ${selectedScertClass}` : ''}
+                    </p>
+                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary bp-tab-btn"
+                        onClick={() => setSearchQuery('')}
+                      >
+                        Clear Search
+                      </button>
+                      {selectedScertClass !== 'all' && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary bp-tab-btn"
+                          onClick={() => setSelectedScertClass('all')}
+                        >
+                          Search All Classes
+                        </button>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p>No chapters added for <strong>Class {selectedScertClass}</strong> yet.</p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary bp-tab-btn"
+                      onClick={() => setSelectedScertClass('all')}
+                    >
+                      View Active Chapters
+                    </button>
+                  </>
+                )}
               </div>
             ) : (
               <div className="bp-topics-grid">
@@ -333,7 +644,7 @@ export default function RevisionDashboard({
                             {chapter.std || 'SCERT'}
                           </span>
                           <div className="bp-topic-title-group">
-                            <div className="bp-topic-subtag">{chapter.section || chapter.std} • Kerala SCERT</div>
+                            <div className="bp-topic-subtag">{chapter.subjectTag || chapter.section || chapter.std}</div>
                             <h3 className="bp-topic-title">{chapter.name}</h3>
                             {chapter.englishName && (
                               <div className="bp-topic-eng-title">{chapter.englishName}</div>
@@ -344,8 +655,6 @@ export default function RevisionDashboard({
                           {total} Qs
                         </span>
                       </div>
-
-                      <p className="bp-topic-details">{chapter.desc}</p>
 
                       <div className="revision-card-progress-section">
                         <div className="revision-card-progress-labels">

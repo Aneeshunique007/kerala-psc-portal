@@ -2817,17 +2817,24 @@ export default function App() {
                       <div className="dropdown-ca-switcher">
                         <button
                           type="button"
-                          className={`dropdown-ca-chip ${revViewMode === 'topics' ? 'active' : ''}`}
-                          onClick={() => setRevViewMode('topics')}
-                        >
-                          Topics ({MY_NOTES_TOPICS.filter(t => t.category !== 'scert').length})
-                        </button>
-                        <button
-                          type="button"
                           className={`dropdown-ca-chip ${revViewMode === 'scert' ? 'active' : ''}`}
                           onClick={() => setRevViewMode('scert')}
                         >
                           SCERT ({MY_NOTES_TOPICS.filter(t => t.category === 'scert').length})
+                        </button>
+                        <button
+                          type="button"
+                          className={`dropdown-ca-chip ${revViewMode === 'ncert' ? 'active' : ''}`}
+                          onClick={() => setRevViewMode('ncert')}
+                        >
+                          NCERT ({MY_NOTES_TOPICS.filter(t => t.category === 'ncert').length})
+                        </button>
+                        <button
+                          type="button"
+                          className={`dropdown-ca-chip ${revViewMode === 'topics' ? 'active' : ''}`}
+                          onClick={() => setRevViewMode('topics')}
+                        >
+                          Topics ({MY_NOTES_TOPICS.filter(t => t.category !== 'scert' && t.category !== 'ncert').length})
                         </button>
                       </div>
                       {revViewMode === 'scert' && (
@@ -2898,7 +2905,9 @@ export default function App() {
                       const dropdownItems = currentSyllabusTopics.filter(t => {
                         if (t.id === 'all') return false;
                         if (activeSubject === 'my_notes') {
-                          return revViewMode === 'scert' ? t.category === 'scert' : t.category !== 'scert';
+                          if (revViewMode === 'scert') return t.category === 'scert';
+                          if (revViewMode === 'ncert') return t.category === 'ncert';
+                          return t.category !== 'scert' && t.category !== 'ncert';
                         }
                         return true;
                       });
@@ -2912,7 +2921,7 @@ export default function App() {
                               : activeSubject === 'current_affairs'
                               ? (caViewMode === 'topic' ? 'Current Affairs Topics' : 'Current Affairs Capsules')
                               : activeSubject === 'my_notes'
-                              ? (revViewMode === 'scert' ? 'SCERT Textbooks' : 'Revision Topics')
+                              ? (revViewMode === 'scert' ? 'SCERT Textbooks' : revViewMode === 'ncert' ? 'NCERT Textbooks' : 'Revision Topics')
                               : 'Malayalam Topics'} ({dropdownItems.length})
                           </div>
 
@@ -3047,7 +3056,13 @@ export default function App() {
               onToggleScertMaths={handleToggleScertMaths}
               onStartTopic={(topicId) => {
                 setActiveSubject('my_notes');
-                setRevViewMode(String(topicId).startsWith('scert_') ? 'scert' : 'topics');
+                setRevViewMode(
+                  String(topicId).startsWith('scert_')
+                    ? 'scert'
+                    : String(topicId).startsWith('ncert_')
+                    ? 'ncert'
+                    : 'topics'
+                );
                 setSelectedTopic(topicId);
                 setIsRepeatOnlyMode(false);
                 setViewMode('quiz');

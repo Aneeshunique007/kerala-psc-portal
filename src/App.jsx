@@ -188,44 +188,21 @@ export default function App() {
   const [pyqViewMode, setPyqViewMode] = useState(() => {
     return localStorage.getItem('psc_pyq_view_mode') || 'topic';
   });
-  const [pyqPaperIncludeMaths, setPyqPaperIncludeMaths] = useState(() => {
-    try {
-      const saved = localStorage.getItem('psc_pyq_paper_include_maths');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [pyqPaperIncludeMaths, setPyqPaperIncludeMaths] = useState(false);
 
   const handleTogglePyqMaths = (included) => {
     setPyqPaperIncludeMaths(included);
-    try {
-      localStorage.setItem('psc_pyq_paper_include_maths', String(included));
-    } catch (e) {
-      console.warn('Failed to save pyq maths preference', e);
-    }
   };
 
-  const [scertIncludeMaths, setScertIncludeMaths] = useState(() => {
-    try {
-      const saved = localStorage.getItem('psc_scert_include_maths');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [scertIncludeMaths, setScertIncludeMaths] = useState(false);
 
   const handleToggleScertMaths = (included) => {
     setScertIncludeMaths(included);
-    try {
-      localStorage.setItem('psc_scert_include_maths', String(included));
-    } catch (e) {
-      console.warn('Failed to save scert maths preference', e);
-    }
   };
   const [caViewMode, setCaViewMode] = useState(() => {
     return localStorage.getItem('psc_ca_view_mode') || 'month';
   });
+  const [revViewMode, setRevViewMode] = useState('topics');
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
   const [optionScratchMarks, setOptionScratchMarks] = useState({});
@@ -2834,6 +2811,53 @@ export default function App() {
                     </div>
                   )}
 
+                  {/* Revision / SCERT Switcher Tabs inside dropdown */}
+                  {activeSubject === 'my_notes' && (
+                    <>
+                      <div className="dropdown-ca-switcher">
+                        <button
+                          type="button"
+                          className={`dropdown-ca-chip ${revViewMode === 'topics' ? 'active' : ''}`}
+                          onClick={() => setRevViewMode('topics')}
+                        >
+                          Topics ({MY_NOTES_TOPICS.filter(t => t.category !== 'scert').length})
+                        </button>
+                        <button
+                          type="button"
+                          className={`dropdown-ca-chip ${revViewMode === 'scert' ? 'active' : ''}`}
+                          onClick={() => setRevViewMode('scert')}
+                        >
+                          SCERT ({MY_NOTES_TOPICS.filter(t => t.category === 'scert').length})
+                        </button>
+                      </div>
+                      {revViewMode === 'scert' && (
+                        <div className="pyq-maths-toggle-row">
+                          <label className="pyq-maths-checkbox-label">
+                            <input
+                              type="checkbox"
+                              className="pyq-maths-checkbox"
+                              checked={scertIncludeMaths}
+                              onChange={(e) => handleToggleScertMaths(e.target.checked)}
+                            />
+                            <span className="pyq-maths-custom-checkbox">
+                              {scertIncludeMaths && (
+                                <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                                  <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                                </svg>
+                              )}
+                            </span>
+                            <span className="pyq-maths-checkbox-text">
+                              Include Maths
+                            </span>
+                          </label>
+                          <span className={`pyq-maths-status-badge ${scertIncludeMaths ? 'included' : 'excluded'}`}>
+                            {scertIncludeMaths ? 'Maths Included' : 'No Maths'}
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  )}
+
                   <div className="dropdown-options-list">
                     {/* All Topics (hidden in PYQ Paper-wise mode and My Notes) */}
                     {!(activeSubject === 'pyq' && pyqViewMode === 'paper') && activeSubject !== 'my_notes' && (() => {
@@ -2870,20 +2894,30 @@ export default function App() {
                       );
                     })()}
 
-                    <div className="dropdown-section-label">
-                      {activeSubject === 'english'
-                        ? 'General English Topics'
-                        : activeSubject === 'pyq'
-                        ? (pyqViewMode === 'paper' ? (selectedYear === 'all' ? '2026–2021 Question Papers' : `${selectedYear} Question Papers`) : 'PYQ Topics')
-                        : activeSubject === 'current_affairs'
-                        ? (caViewMode === 'topic' ? 'Current Affairs Topics' : 'Current Affairs Capsules')
-                        : activeSubject === 'my_notes'
-                        ? 'Revision Topics'
-                        : 'Malayalam Topics'} ({currentSyllabusTopics.filter(t => t.id !== 'all').length})
-                    </div>
+                    {(() => {
+                      const dropdownItems = currentSyllabusTopics.filter(t => {
+                        if (t.id === 'all') return false;
+                        if (activeSubject === 'my_notes') {
+                          return revViewMode === 'scert' ? t.category === 'scert' : t.category !== 'scert';
+                        }
+                        return true;
+                      });
+                      return (
+                        <>
+                          <div className="dropdown-section-label">
+                            {activeSubject === 'english'
+                              ? 'General English Topics'
+                              : activeSubject === 'pyq'
+                              ? (pyqViewMode === 'paper' ? (selectedYear === 'all' ? '2026–2021 Question Papers' : `${selectedYear} Question Papers`) : 'PYQ Topics')
+                              : activeSubject === 'current_affairs'
+                              ? (caViewMode === 'topic' ? 'Current Affairs Topics' : 'Current Affairs Capsules')
+                              : activeSubject === 'my_notes'
+                              ? (revViewMode === 'scert' ? 'SCERT Textbooks' : 'Revision Topics')
+                              : 'Malayalam Topics'} ({dropdownItems.length})
+                          </div>
 
-                    {/* All Subject Topics / Papers */}
-                    {currentSyllabusTopics.filter(t => t.id !== 'all').map(topic => {
+                          {/* All Subject Topics / Papers */}
+                          {dropdownItems.map(topic => {
                       const { solved, total } = getTopicCounts(topic.id);
                       const isSelected = selectedTopic === topic.id && !isRepeatOnlyMode;
                       const progressPercent = total > 0 ? Math.min(100, Math.max(solved > 0 ? 3 : 0, (solved / total) * 100)) : 0;
@@ -2937,6 +2971,9 @@ export default function App() {
                         </div>
                       );
                     })}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </>
@@ -3010,6 +3047,7 @@ export default function App() {
               onToggleScertMaths={handleToggleScertMaths}
               onStartTopic={(topicId) => {
                 setActiveSubject('my_notes');
+                setRevViewMode(String(topicId).startsWith('scert_') ? 'scert' : 'topics');
                 setSelectedTopic(topicId);
                 setIsRepeatOnlyMode(false);
                 setViewMode('quiz');

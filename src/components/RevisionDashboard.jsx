@@ -5,7 +5,7 @@ export default function RevisionDashboard({
   topics = [],
   questionBank = [],
   userSolvedSet = new Set(),
-  scertIncludeMaths = true,
+  scertIncludeMaths = false,
   onToggleScertMaths,
   onStartTopic
 }) {
@@ -120,21 +120,21 @@ export default function RevisionDashboard({
         </div>
       </div>
 
-      {/* 2 Options Switcher: Topics and SCERT */}
-      <div className="blueprint-filter-tabs">
+      {/* 2 Options Switcher: SCERT and Topics */}
+      <div className="blueprint-filter-tabs" style={{ overflowX: 'visible' }}>
         <button
           type="button"
           className={`bp-tab-btn ${activeTab === 'scert' ? 'active' : ''}`}
           onClick={() => setActiveTab('scert')}
         >
-          SCERT Textbooks ({scertChapters.length} Chapters • {scertTotalQs} Qs)
+          SCERT
         </button>
         <button
           type="button"
           className={`bp-tab-btn ${activeTab === 'topics' ? 'active' : ''}`}
           onClick={() => setActiveTab('topics')}
         >
-          Revision Topics ({classroomTopics.length} Topics • {classroomTotalQs} Qs)
+          Topics
         </button>
       </div>
 
@@ -294,7 +294,7 @@ export default function RevisionDashboard({
                   )}
                 </span>
                 <span className="pyq-maths-checkbox-text">
-                  Include Numerical & Arithmetic Problems (ഗണിത പ്രശ്നങ്ങൾ)
+                  Include Maths
                 </span>
               </label>
               <span className={`pyq-maths-status-badge ${scertIncludeMaths ? 'included' : 'excluded'}`}>

@@ -1475,8 +1475,10 @@ export default function App() {
     const baseTotal = baseUser?.stats?.total || 0;
     const learnedSet = new Set(baseUser?.learnedQuestions || []);
     const solvedSet = new Set(baseUser?.solvedQuestions || []);
-    const upcomingIds = new Set(upcomingList.map(r => r.id));
-    const currentId = currentQuestion?.id;
+    const activeUpcomingIds = new Set(
+      upcomingList.filter(r => (r.remainingRepeats ?? 1) > 0).map(r => r.id)
+    );
+    const currentId = clearHistory ? null : currentQuestion?.id;
     const allowReview = reviewMode ?? isTopicReviewMode;
 
     const pool = getFilteredPool(repeatQueueList);
@@ -1516,13 +1518,14 @@ export default function App() {
         && rep.id !== currentId
       );
 
-      // Fresh questions: never answered correctly, not learned, not waiting in the repeat queue
-      const freshCandidates = pool.filter(q =>
-        !solvedSet.has(q.id)
-        && !learnedSet.has(q.id)
-        && !upcomingIds.has(q.id)
-        && q.id !== currentId
+      // Fresh questions: not yet learned and not waiting in active repeat queue
+      // (Uses learnedSet as the single source of truth matching getTopicCounts & RevisionDashboard)
+      const allFresh = pool.filter(q =>
+        !learnedSet.has(q.id)
+        && !activeUpcomingIds.has(q.id)
       );
+      const nonCurrentFresh = allFresh.filter(q => q.id !== currentId);
+      const freshCandidates = nonCurrentFresh.length > 0 ? nonCurrentFresh : allFresh;
 
       if (dueRepeats.length > 0 && (freshCandidates.length === 0 || Math.random() > 0.3)) {
         const chosenRepeat = dueRepeats[Math.floor(Math.random() * dueRepeats.length)];
@@ -3054,6 +3057,8 @@ export default function App() {
               userSolvedSet={userSolvedSet}
               scertIncludeMaths={scertIncludeMaths}
               onToggleScertMaths={handleToggleScertMaths}
+              onToggleBookmark={handleToggleBookmark}
+              isBookmarked={(id) => userBookmarks.includes(id)}
               onStartTopic={(topicId) => {
                 setActiveSubject('my_notes');
                 setRevViewMode(

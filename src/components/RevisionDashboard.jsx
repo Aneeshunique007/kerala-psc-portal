@@ -1,5 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowRightIcon, SearchIcon, XIcon } from './Icons';
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  BookmarkFilledIcon,
+  BookmarkIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  SearchIcon,
+  XIcon
+} from './Icons';
+import FormattedQuestion from './FormattedQuestion';
+import { cleanExplanation } from '../utils/cleanExplanation';
 
 export default function RevisionDashboard({
   topics = [],
@@ -7,13 +18,16 @@ export default function RevisionDashboard({
   userSolvedSet = new Set(),
   scertIncludeMaths = false,
   onToggleScertMaths,
+  onToggleBookmark,
+  isBookmarked,
   onStartTopic
 }) {
   const [activeTab, setActiveTab] = useState('scert'); // 'scert', 'ncert', or 'topics'
   const [selectedScertClass, setSelectedScertClass] = useState('all'); // 'all' or 5..10
   const [selectedNcertClass, setSelectedNcertClass] = useState('all'); // 'all', 11, or 12
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'completed', 'pending'
   const [searchQuery, setSearchQuery] = useState('');
+  const [readingTopic, setReadingTopic] = useState(null);
+  const [readingSearchQuery, setReadingSearchQuery] = useState('');
 
   const SCERT_CLASSES = [5, 6, 7, 8, 9, 10];
   const NCERT_CLASSES = [
@@ -23,7 +37,12 @@ export default function RevisionDashboard({
 
   // Helper to identify maths/numerical questions
   const isQuestionMaths = (q) => {
-    return Boolean(q.is_maths || q.is_arithmetic || String(q.sub_topic || '').includes('arithmetic') || String(q.id || '').includes('_num_'));
+    return Boolean(
+      q.is_maths ||
+      q.is_arithmetic ||
+      String(q.sub_topic || '').includes('arithmetic') ||
+      (String(q.id || '').includes('_num_') && !String(q.sub_topic || '').includes('matching'))
+    );
   };
 
   // Active question bank respecting the scertIncludeMaths preference
@@ -49,16 +68,7 @@ export default function RevisionDashboard({
     return topics.filter(t => t.category === 'ncert');
   }, [topics]);
 
-  // Progress helper per chapter / topic
-  const getTopicProgress = (topicId) => {
-    const qs = activeQuestionBank.filter(q => q.topic === topicId);
-    const total = qs.length;
-    const solved = qs.filter(q => userSolvedSet.has(q.id)).length;
-    const percent = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
-    return { total, solved, percent, isCompleted: total > 0 && solved === total };
-  };
-
-  // Active tab scope for Hero Stats & Completed/Pending counters
+  // Active tab scope for Progress Bar
   const activeScopeTopics = useMemo(() => {
     if (activeTab === 'scert') {
       return selectedScertClass === 'all'
@@ -84,14 +94,12 @@ export default function RevisionDashboard({
       const qs = activeQuestionBank.filter(q => q.topic === t.id);
       if (qs.length > 0 && qs.every(q => userSolvedSet.has(q.id))) completed += 1;
     });
-    const pending = Math.max(0, activeScopeTopics.length - completed);
     return {
       totalQs,
       solvedQs,
       masteryPercent,
       totalItems: activeScopeTopics.length,
-      completed,
-      pending
+      completed
     };
   }, [activeScopeTopics, activeQuestionBank, userSolvedSet]);
 
@@ -100,32 +108,24 @@ export default function RevisionDashboard({
     return questionBank.filter(q => ids.has(q.topic) && isQuestionMaths(q)).length;
   }, [scertChapters, questionBank]);
 
-  const matchesStatusFilter = (topicId) => {
-    if (statusFilter === 'all') return true;
-    const { isCompleted } = getTopicProgress(topicId);
-    return statusFilter === 'completed' ? isCompleted : !isCompleted;
-  };
-
   // Filter Classroom Topics
   const filteredClassroomTopics = useMemo(() => {
-    let list = classroomTopics.filter(t => matchesStatusFilter(t.id));
-    if (!searchQuery.trim()) return list;
+    if (!searchQuery.trim()) return classroomTopics;
     const q = searchQuery.trim().toLowerCase();
-    return list.filter(topic => {
+    return classroomTopics.filter(topic => {
       const matchName = String(topic.name || '').toLowerCase().includes(q);
       const matchEng = String(topic.englishName || '').toLowerCase().includes(q);
       const matchDesc = String(topic.desc || '').toLowerCase().includes(q);
       return matchName || matchEng || matchDesc;
     });
-  }, [classroomTopics, searchQuery, statusFilter, activeQuestionBank, userSolvedSet]);
+  }, [classroomTopics, searchQuery]);
 
-  // Filter SCERT Chapters by selected class (Std 5–10), status, and search query
+  // Filter SCERT Chapters by selected class (Std 5–10) and search query
   const filteredScertChapters = useMemo(() => {
     let list = scertChapters;
     if (selectedScertClass !== 'all') {
       list = list.filter(topic => Number(topic.classNum) === Number(selectedScertClass));
     }
-    list = list.filter(t => matchesStatusFilter(t.id));
     if (!searchQuery.trim()) return list;
     const q = searchQuery.trim().toLowerCase();
     return list.filter(topic => {
@@ -135,15 +135,14 @@ export default function RevisionDashboard({
       const matchDesc = String(topic.desc || '').toLowerCase().includes(q);
       return matchStd || matchName || matchEng || matchDesc;
     });
-  }, [scertChapters, selectedScertClass, searchQuery, statusFilter, activeQuestionBank, userSolvedSet]);
+  }, [scertChapters, selectedScertClass, searchQuery]);
 
-  // Filter NCERT Chapters by selected class (Plus One / Plus Two), status, and search query
+  // Filter NCERT Chapters by selected class (Plus One / Plus Two) and search query
   const filteredNcertChapters = useMemo(() => {
     let list = ncertChapters;
     if (selectedNcertClass !== 'all') {
       list = list.filter(topic => Number(topic.classNum) === Number(selectedNcertClass));
     }
-    list = list.filter(t => matchesStatusFilter(t.id));
     if (!searchQuery.trim()) return list;
     const q = searchQuery.trim().toLowerCase();
     return list.filter(topic => {
@@ -153,7 +152,229 @@ export default function RevisionDashboard({
       const matchDesc = String(topic.desc || '').toLowerCase().includes(q);
       return matchStd || matchName || matchEng || matchDesc;
     });
-  }, [ncertChapters, selectedNcertClass, searchQuery, statusFilter, activeQuestionBank, userSolvedSet]);
+  }, [ncertChapters, selectedNcertClass, searchQuery]);
+
+  // Questions for the currently opened Read Q&A topic/chapter
+  const readingTopicMeta = useMemo(() => {
+    if (!readingTopic) return null;
+    const allQs = questionBank.filter(q => q.topic === readingTopic.id);
+    const isScert = String(readingTopic.id || '').startsWith('scert_');
+    const mathCount = allQs.filter(q => isQuestionMaths(q)).length;
+    const baseQs = (isScert && !scertIncludeMaths)
+      ? allQs.filter(q => !isQuestionMaths(q))
+      : allQs;
+    const solvedCount = baseQs.filter(q => userSolvedSet.has(q.id)).length;
+    const progressPct = baseQs.length > 0 ? Math.round((solvedCount / baseQs.length) * 100) : 0;
+
+    let filteredQs = baseQs;
+    if (readingSearchQuery.trim()) {
+      const q = readingSearchQuery.trim().toLowerCase();
+      filteredQs = baseQs.filter(item => {
+        const ansText = Array.isArray(item.options) && typeof item.answer === 'number'
+          ? String(item.options[item.answer] || '')
+          : '';
+        return (
+          String(item.question || '').toLowerCase().includes(q) ||
+          ansText.toLowerCase().includes(q) ||
+          String(item.explanation || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    return {
+      isScert,
+      mathCount,
+      totalCount: baseQs.length,
+      solvedCount,
+      progressPct,
+      isCompleted: baseQs.length > 0 && solvedCount === baseQs.length,
+      questions: filteredQs
+    };
+  }, [readingTopic, questionBank, scertIncludeMaths, userSolvedSet, readingSearchQuery]);
+
+  const handleOpenReadMode = (topicObj) => {
+    setReadingTopic(topicObj);
+    setReadingSearchQuery('');
+  };
+
+  // READ Q&A VIEW (Matching Retrain Hub)
+  if (readingTopic && readingTopicMeta) {
+    return (
+      <div className="blueprint-dashboard-page revision-dashboard-page">
+        <div className="retrain-paper-read-view">
+          <div className="retrain-paper-header-card">
+            <div className="retrain-paper-nav-bar">
+              <button
+                type="button"
+                className="retrain-paper-back-btn"
+                onClick={() => setReadingTopic(null)}
+                title="Back to Revision Dashboard"
+              >
+                <ChevronLeftIcon size={16} />
+                <span>Back</span>
+              </button>
+
+              <div className="retrain-paper-nav-status">
+                {readingTopicMeta.isCompleted ? (
+                  <span className="retrain-paper-status-badge completed">
+                    <CheckIcon size={12} /> 100% Completed
+                  </span>
+                ) : (
+                  <span className="retrain-paper-status-badge in-progress">
+                    {readingTopicMeta.solvedCount}/{readingTopicMeta.totalCount} Learned ({readingTopicMeta.progressPct}%)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="retrain-paper-identity">
+              <h2 className="retrain-paper-code-title">{readingTopic.name}</h2>
+              {readingTopic.englishName && (
+                <div className="bp-topic-eng-title" style={{ marginTop: '0.15rem' }}>
+                  {readingTopic.englishName}
+                </div>
+              )}
+              <div className="retrain-paper-badges-row" style={{ marginTop: '0.45rem' }}>
+                {readingTopic.std && (
+                  <span className="retrain-paper-year-pill">
+                    {readingTopic.std}{readingTopic.subjectTag ? ` • ${readingTopic.subjectTag}` : ''}
+                  </span>
+                )}
+                <span className="retrain-paper-count-pill">
+                  {readingTopicMeta.totalCount} Questions
+                  {readingTopicMeta.isScert && readingTopicMeta.mathCount > 0
+                    ? (scertIncludeMaths ? ' (Incl. Maths)' : ' (Theory Only)')
+                    : ''}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="retrain-action-btn-primary retrain-paper-start-btn"
+              onClick={() => {
+                const tid = readingTopic.id;
+                setReadingTopic(null);
+                onStartTopic(tid);
+              }}
+              title={`Start practicing ${readingTopic.name}`}
+            >
+              <span>Start Practice ({readingTopicMeta.totalCount} Qs)</span>
+              <ArrowRightIcon size={15} />
+            </button>
+
+            <div className="retrain-paper-filter-section">
+              <div className="retrain-search-box">
+                <SearchIcon size={15} className="search-icon" />
+                <input
+                  type="text"
+                  className="retrain-search-input"
+                  placeholder="Search questions or answers in this chapter..."
+                  value={readingSearchQuery}
+                  onChange={(e) => setReadingSearchQuery(e.target.value)}
+                />
+                {readingSearchQuery && (
+                  <button
+                    type="button"
+                    className="retrain-search-clear"
+                    onClick={() => setReadingSearchQuery('')}
+                    title="Clear search"
+                  >
+                    <XIcon size={13} />
+                  </button>
+                )}
+              </div>
+
+              {readingTopicMeta.isScert && readingTopicMeta.mathCount > 0 && (
+                <label className="retrain-paper-maths-toggle">
+                  <input
+                    type="checkbox"
+                    checked={scertIncludeMaths}
+                    onChange={(e) => onToggleScertMaths && onToggleScertMaths(e.target.checked)}
+                  />
+                  <span className="maths-toggle-text">
+                    Include Maths ({readingTopicMeta.mathCount} Qs)
+                  </span>
+                </label>
+              )}
+            </div>
+          </div>
+
+          <div className="retrain-qa-stack">
+            {readingTopicMeta.questions.length === 0 ? (
+              <div className="retrain-no-results">
+                <p>No questions matched your search.</p>
+              </div>
+            ) : (
+              readingTopicMeta.questions.map((item, localIdx) => {
+                const isQBookmarked = isBookmarked ? isBookmarked(item.id) : false;
+                const isQLearned = userSolvedSet.has(item.id);
+                const answerText =
+                  Array.isArray(item.options) && typeof item.answer === 'number'
+                    ? item.options[item.answer] || ''
+                    : '';
+                const expText = item.explanation ? cleanExplanation(item.explanation) : '';
+
+                return (
+                  <article key={item.id || localIdx} className="retrain-qa-card">
+                    <div className="retrain-qa-header">
+                      <div className="retrain-qa-badges">
+                        <span className="retrain-qa-number">#{localIdx + 1}</span>
+                        {isQLearned && (
+                          <span
+                            className="retrain-qa-badge"
+                            style={{ color: '#34d399', borderColor: 'rgba(16,185,129,0.35)', background: 'rgba(16,185,129,0.12)' }}
+                          >
+                            Learned
+                          </span>
+                        )}
+                        {isQuestionMaths(item) && (
+                          <span className="retrain-qa-badge maths-badge">Maths</span>
+                        )}
+                      </div>
+
+                      {onToggleBookmark && (
+                        <button
+                          type="button"
+                          className={`retrain-bookmark-btn ${isQBookmarked ? 'bookmarked' : ''}`}
+                          onClick={() => onToggleBookmark(item.id)}
+                          title={isQBookmarked ? 'Remove bookmark' : 'Bookmark this question'}
+                        >
+                          {isQBookmarked ? <BookmarkFilledIcon size={16} /> : <BookmarkIcon size={16} />}
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="retrain-qa-question">
+                      <FormattedQuestion
+                        text={item.question}
+                        answerText={answerText}
+                        verdictOverride={item.statementVerdicts}
+                        options={item.options}
+                        answerIndex={item.answer}
+                      />
+                    </div>
+
+                    <div className="retrain-qa-answer-row">
+                      <span className="retrain-qa-answer-label">Answer:</span>
+                      <span className="retrain-qa-answer-text">{answerText}</span>
+                    </div>
+
+                    {expText && (
+                      <div className="rev-read-explanation">
+                        <span className="rev-read-exp-label">Explanation: </span>
+                        <span>{expText}</span>
+                      </div>
+                    )}
+                  </article>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="blueprint-dashboard-page revision-dashboard-page">
@@ -170,7 +391,7 @@ export default function RevisionDashboard({
           </h1>
 
           <p className="blueprint-hero-subtitle">
-            Topic-wise revision question bank from verified classroom notes and official SCERT textbook chapters with full PSC pattern arithmetic problems.
+            Topic-wise revision question bank from verified classroom notes, SCERT & NCERT chapters.
           </p>
 
           <div className="blueprint-hero-stats">
@@ -203,52 +424,51 @@ export default function RevisionDashboard({
         <button
           type="button"
           className={`bp-tab-btn ${activeTab === 'scert' ? 'active' : ''}`}
-          onClick={() => { setActiveTab('scert'); setStatusFilter('all'); }}
+          onClick={() => setActiveTab('scert')}
         >
           SCERT
         </button>
         <button
           type="button"
           className={`bp-tab-btn ${activeTab === 'ncert' ? 'active' : ''}`}
-          onClick={() => { setActiveTab('ncert'); setStatusFilter('all'); }}
+          onClick={() => setActiveTab('ncert')}
         >
           NCERT
         </button>
         <button
           type="button"
           className={`bp-tab-btn ${activeTab === 'topics' ? 'active' : ''}`}
-          onClick={() => { setActiveTab('topics'); setStatusFilter('all'); }}
+          onClick={() => setActiveTab('topics')}
         >
           Topics
         </button>
       </div>
 
-      {/* Status Filter Row: All / Completed / Pending (applies to SCERT, NCERT & Topics) */}
-      {tabStats.totalItems > 0 && (
-        <div className="revision-status-filter-row">
-          <button
-            type="button"
-            className={`rev-status-pill ${statusFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            All ({tabStats.totalItems})
-          </button>
-          <button
-            type="button"
-            className={`rev-status-pill completed ${statusFilter === 'completed' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('completed')}
-          >
-            Completed ({tabStats.completed})
-          </button>
-          <button
-            type="button"
-            className={`rev-status-pill pending ${statusFilter === 'pending' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('pending')}
-          >
-            Pending ({tabStats.pending})
-          </button>
+      {/* Compact Tab Progress Bar (SCERT / NCERT / Topics) */}
+      <div className="revision-card-progress-section" style={{ marginTop: '0.25rem', marginBottom: '0.25rem' }}>
+        <div className="revision-card-progress-labels">
+          <span className="revision-card-learned-text">
+            <strong className="learned-highlight">{tabStats.solvedQs}</strong> / {tabStats.totalQs} Learned
+            {tabStats.totalItems > 0 && (
+              <span style={{ opacity: 0.75 }}>
+                {' '}• {tabStats.completed} / {tabStats.totalItems} {activeTab === 'topics' ? 'Topics' : 'Chapters'} Completed
+              </span>
+            )}
+          </span>
+          <span className="revision-card-percent-text">{tabStats.masteryPercent}%</span>
         </div>
-      )}
+        <div className="revision-card-progress-bar">
+          <div
+            className="revision-card-progress-fill"
+            style={{
+              width: `${tabStats.masteryPercent}%`,
+              background: activeTab === 'topics'
+                ? undefined
+                : 'linear-gradient(90deg, #10b981, #34d399)'
+            }}
+          />
+        </div>
+      </div>
 
       {/* Integrated Live Search Bar */}
       <div className="revision-search-toolbar">
@@ -296,7 +516,7 @@ export default function RevisionDashboard({
             <div className="bp-section-title-wrap">
               <h2 className="bp-section-title">Verified Classroom Notes</h2>
               <p className="bp-section-desc">
-                World History & Revolutions classroom notes. Select a topic below to start practicing.
+                World History & Revolutions classroom notes. Select a topic below to read or practice.
               </p>
             </div>
             <span className="bp-section-badge badge-gk">
@@ -357,15 +577,26 @@ export default function RevisionDashboard({
 
                     <div className="bp-topic-footer">
                       <span className="bp-topic-count">{total} Qs available</span>
-                      <button
-                        type="button"
-                        className="bp-practice-action-btn"
-                        onClick={() => onStartTopic(topic.id)}
-                        title={`Start practicing ${topic.name}`}
-                      >
-                        <span>Practice</span>
-                        <ArrowRightIcon size={13} />
-                      </button>
+                      <div className="rev-card-actions">
+                        <button
+                          type="button"
+                          className="rev-read-action-btn"
+                          onClick={() => handleOpenReadMode(topic)}
+                          title={`Read Q&A for ${topic.name}`}
+                        >
+                          <BookOpenIcon size={13} />
+                          <span>Read</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="bp-practice-action-btn"
+                          onClick={() => onStartTopic(topic.id)}
+                          title={`Start practicing ${topic.name}`}
+                        >
+                          <span>Practice</span>
+                          <ArrowRightIcon size={13} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -397,7 +628,6 @@ export default function RevisionDashboard({
               </span>
             </div>
 
-            {/* NCERT Plus One & Plus Two Filter Tabs */}
             <div className="scert-class-tabs">
               <button
                 type="button"
@@ -495,16 +725,27 @@ export default function RevisionDashboard({
 
                       <div className="bp-topic-footer">
                         <span className="bp-topic-count">{total} Qs available</span>
-                        <button
-                          type="button"
-                          className="bp-practice-action-btn"
-                          style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
-                          onClick={() => onStartTopic(chapter.id)}
-                          title={`Start practicing ${chapter.name}`}
-                        >
-                          <span>Practice</span>
-                          <ArrowRightIcon size={13} />
-                        </button>
+                        <div className="rev-card-actions">
+                          <button
+                            type="button"
+                            className="rev-read-action-btn"
+                            onClick={() => handleOpenReadMode(chapter)}
+                            title={`Read Q&A for ${chapter.name}`}
+                          >
+                            <BookOpenIcon size={13} />
+                            <span>Read</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="bp-practice-action-btn"
+                            style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
+                            onClick={() => onStartTopic(chapter.id)}
+                            title={`Start practicing ${chapter.name}`}
+                          >
+                            <span>Practice</span>
+                            <ArrowRightIcon size={13} />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -677,16 +918,27 @@ export default function RevisionDashboard({
                             ? `${theoryCount} Theory + ${mathsCount} Numerical Qs`
                             : `Theory Only (${total} Qs)`}
                         </span>
-                        <button
-                          type="button"
-                          className="bp-practice-action-btn"
-                          style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
-                          onClick={() => onStartTopic(chapter.id)}
-                          title={`Start practicing ${chapter.name}`}
-                        >
-                          <span>Practice</span>
-                          <ArrowRightIcon size={13} />
-                        </button>
+                        <div className="rev-card-actions">
+                          <button
+                            type="button"
+                            className="rev-read-action-btn"
+                            onClick={() => handleOpenReadMode(chapter)}
+                            title={`Read Q&A for ${chapter.name}`}
+                          >
+                            <BookOpenIcon size={13} />
+                            <span>Read</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="bp-practice-action-btn"
+                            style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
+                            onClick={() => onStartTopic(chapter.id)}
+                            title={`Start practicing ${chapter.name}`}
+                          >
+                            <span>Practice</span>
+                            <ArrowRightIcon size={13} />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );

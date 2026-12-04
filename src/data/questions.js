@@ -796,6 +796,16 @@ export const PYQ_TOPICS = [
 // Part II: Current Affairs (Monthly Capsules & Topic-Wise Sections)
 export const CURRENT_AFFAIRS_MONTH_TOPICS = [
   {
+    id: 'ca_nov',
+    qp_code: 'NOV-CA/2026',
+    name: 'നവംബർ 2026 (November)',
+    icon: '',
+    desc: 'Current events, appointments, sports & awards from November 2026',
+    color: '#0ea5e9',
+    section: '2026 Monthly Capsules',
+    sectionMarks: '414 Qs'
+  },
+  {
     id: 'ca_oct',
     qp_code: 'OCT-CA/2026',
     name: 'ഒക്ടോബർ 2026 (October)',
@@ -803,7 +813,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from October 2026',
     color: '#8b5cf6',
     section: '2026 Monthly Capsules',
-    sectionMarks: '404 Qs'
+    sectionMarks: '403 Qs'
   },
   {
     id: 'ca_sep',
@@ -813,7 +823,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from September 2026',
     color: '#ec4899',
     section: '2026 Monthly Capsules',
-    sectionMarks: '150 Qs'
+    sectionMarks: '390 Qs'
   },
   {
     id: 'ca_aug',
@@ -823,7 +833,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from August 2026',
     color: '#f59e0b',
     section: '2026 Monthly Capsules',
-    sectionMarks: '162 Qs'
+    sectionMarks: '438 Qs'
   },
   {
     id: 'ca_jul',
@@ -833,7 +843,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from July 2026',
     color: '#10b981',
     section: '2026 Monthly Capsules',
-    sectionMarks: '368 Qs'
+    sectionMarks: '360 Qs'
   },
   {
     id: 'ca_jun',
@@ -853,7 +863,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from May 2026',
     color: '#8b5cf6',
     section: '2026 Monthly Capsules',
-    sectionMarks: '343 Qs'
+    sectionMarks: '338 Qs'
   },
   {
     id: 'ca_apr',
@@ -863,7 +873,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from April 2026',
     color: '#14b8a6',
     section: '2026 Monthly Capsules',
-    sectionMarks: '356 Qs'
+    sectionMarks: '355 Qs'
   },
   {
     id: 'ca_mar',
@@ -873,7 +883,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from March 2026',
     color: '#84cc16',
     section: '2026 Monthly Capsules',
-    sectionMarks: '359 Qs'
+    sectionMarks: '351 Qs'
   },
   {
     id: 'ca_feb',
@@ -883,7 +893,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from February 2026',
     color: '#f43f5e',
     section: '2026 Monthly Capsules',
-    sectionMarks: '354 Qs'
+    sectionMarks: '351 Qs'
   },
   {
     id: 'ca_jan',
@@ -893,7 +903,7 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
     desc: 'Current events, appointments, sports & awards from January 2026',
     color: '#3b82f6',
     section: '2026 Monthly Capsules',
-    sectionMarks: '355 Qs'
+    sectionMarks: '348 Qs'
   }
 ];
 
@@ -905,7 +915,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ഐ.പി.എൽ, ട്വന്റി-20, ടെസ്റ്റ് ക്രിക്കറ്റ്, ഫിഫ, സന്തോഷ് ട്രോഫി, ISL',
     color: '#10b981',
     section: 'Topic-wise Revision',
-    sectionMarks: '204 Qs'
+    sectionMarks: '224 Qs'
   },
   {
     id: 'ca_top_sports_oth',
@@ -914,7 +924,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ഒളിമ്പിക്സ്, പാരാലിമ്പിക്സ്, ചെസ്സ്, ബാഡ്മിന്റൺ, ടെന്നീസ്, ഏഷ്യൻ ഗെയിംസ്',
     color: '#06b6d4',
     section: 'Topic-wise Revision',
-    sectionMarks: '193 Qs'
+    sectionMarks: '308 Qs'
   },
   {
     id: 'ca_top_awards_gen',
@@ -923,7 +933,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ഭാരതരത്ന, പത്മ പുരസ്കാരങ്ങൾ, നോബൽ സമ്മാനം, ഗാലന്ററി അവാർഡുകൾ',
     color: '#eab308',
     section: 'Topic-wise Revision',
-    sectionMarks: '98 Qs'
+    sectionMarks: '149 Qs'
   },
   {
     id: 'ca_top_literature',
@@ -932,7 +942,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ജ്ഞാനപീഠം, എഴുത്തച്ഛൻ, സാഹിത്യ അക്കാദമി, പുതിയ കൃതികൾ & രചയിതാക്കൾ',
     color: '#f97316',
     section: 'Topic-wise Revision',
-    sectionMarks: '190 Qs'
+    sectionMarks: '187 Qs'
   },
   {
     id: 'ca_top_cinema',
@@ -941,7 +951,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ദേശീയ-സംസ്ഥാന ചലച്ചിത്ര അവാർഡുകൾ, ദാദാസാഹേബ് ഫാൽക്കെ, ഓസ്കാർ, കാൻ',
     color: '#8b5cf6',
     section: 'Topic-wise Revision',
-    sectionMarks: '553 Qs'
+    sectionMarks: '485 Qs'
   },
   {
     id: 'ca_top_culture',
@@ -950,7 +960,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'സ്കൂൾ കലോത്സവങ്ങൾ, യുനെസ്കോ പൈതൃകം, ജി.ഐ ടാഗുകൾ, പരമ്പരാഗത കലകൾ',
     color: '#ec4899',
     section: 'Topic-wise Revision',
-    sectionMarks: '58 Qs'
+    sectionMarks: '108 Qs'
   },
   {
     id: 'ca_top_app_national',
@@ -959,7 +969,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'സുപ്രീം കോടതി, ഗവർണർമാർ, കേന്ദ്ര കമ്മീഷനുകൾ, ആഗോള തലവൻമാർ',
     color: '#3b82f6',
     section: 'Topic-wise Revision',
-    sectionMarks: '76 Qs'
+    sectionMarks: '139 Qs'
   },
   {
     id: 'ca_top_app_kerala',
@@ -968,7 +978,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ഹൈക്കോടതി, പി.എസ്.സി ചെയർമാൻ, ചീഫ് സെക്രട്ടറി, സംസ്ഥാന കമ്മീഷനുകൾ',
     color: '#0ea5e9',
     section: 'Topic-wise Revision',
-    sectionMarks: '18 Qs'
+    sectionMarks: '57 Qs'
   },
   {
     id: 'ca_top_kerala_schemes',
@@ -977,7 +987,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'കുടുംബശ്രീ, കാരുണ്യ, ലൈഫ് മിഷൻ, അതിദാരിദ്ര്യ നിർമ്മാർജ്ജന പദ്ധതികൾ',
     color: '#14b8a6',
     section: 'Topic-wise Revision',
-    sectionMarks: '72 Qs'
+    sectionMarks: '234 Qs'
   },
   {
     id: 'ca_top_central_schemes',
@@ -986,7 +996,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'പി.എം ആവാസ്, പി.എം കിസാൻ, ആയുഷ്മാൻ ഭാരത്, കേന്ദ്ര ബജറ്റ് നയങ്ങൾ',
     color: '#f59e0b',
     section: 'Topic-wise Revision',
-    sectionMarks: '1012 Qs'
+    sectionMarks: '835 Qs'
   },
   {
     id: 'ca_top_space_isro',
@@ -995,7 +1005,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ഗഗൻയാൻ, ചന്ദ്രയാൻ, ആദിത്യ എൽ-1, നാസ, വി.എസ്.എസ്.സി, ഉപഗ്രഹങ്ങൾ',
     color: '#6366f1',
     section: 'Topic-wise Revision',
-    sectionMarks: '123 Qs'
+    sectionMarks: '162 Qs'
   },
   {
     id: 'ca_top_defence',
@@ -1004,7 +1014,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'കര-നാവിക-വ്യോമസേനകൾ, ഡി.ആർ.ഡി.ഒ, സംയുക്ത അഭ്യാസങ്ങൾ, യുദ്ധക്കപ്പലുകൾ',
     color: '#64748b',
     section: 'Topic-wise Revision',
-    sectionMarks: '201 Qs'
+    sectionMarks: '213 Qs'
   },
   {
     id: 'ca_top_science_ai',
@@ -1013,7 +1023,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'നിർമ്മിത ബുദ്ധി (AI), സൂപ്പർ കമ്പ്യൂട്ടറുകൾ, സൈബർ സുരക്ഷ, ഇന്നൊവേഷൻ',
     color: '#a855f7',
     section: 'Topic-wise Revision',
-    sectionMarks: '86 Qs'
+    sectionMarks: '188 Qs'
   },
   {
     id: 'ca_top_environment',
@@ -1022,7 +1032,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'റാംസർ തണ്ണീർത്തടങ്ങൾ, ദേശീയോദ്യാനങ്ങൾ, വന്യജീവി സങ്കേതങ്ങൾ, കാലാവസ്ഥ',
     color: '#22c55e',
     section: 'Topic-wise Revision',
-    sectionMarks: '111 Qs'
+    sectionMarks: '187 Qs'
   },
   {
     id: 'ca_top_indices_summits',
@@ -1031,7 +1041,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ഹാപ്പിനസ് ഇൻഡക്സ്, ഹംഗർ ഇൻഡക്സ്, ജി-20, ബ്രിക്സ്, COP ഉച്ചകോടികൾ',
     color: '#0284c7',
     section: 'Topic-wise Revision',
-    sectionMarks: '104 Qs'
+    sectionMarks: '211 Qs'
   },
   {
     id: 'ca_top_kerala_infra',
@@ -1040,7 +1050,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'വിഴിഞ്ഞം അന്താരാഷ്ട്ര തുറമുഖം, വാട്ടർ മെട്രോ, ദേശീയപാത 66 വികസനം',
     color: '#059669',
     section: 'Topic-wise Revision',
-    sectionMarks: '53 Qs'
+    sectionMarks: '100 Qs'
   },
   {
     id: 'ca_top_days_themes',
@@ -1049,7 +1059,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'ദേശീയ-അന്തർദേശീയ ദിനങ്ങൾ, ആചരണങ്ങൾ, അവയുടെ ഔദ്യോഗിക പ്രമേയങ്ങൾ',
     color: '#d97706',
     section: 'Topic-wise Revision',
-    sectionMarks: '157 Qs'
+    sectionMarks: '164 Qs'
   },
   {
     id: 'ca_top_obituaries',
@@ -1058,7 +1068,7 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     desc: 'അടുത്തിടെ വിടവാങ്ങിയ സാംസ്കാരിക, രാഷ്ട്രീയ, കായിക, ചലച്ചിത്ര പ്രമുഖർ',
     color: '#475569',
     section: 'Topic-wise Revision',
-    sectionMarks: '131 Qs'
+    sectionMarks: '163 Qs'
   }
 ];
 
@@ -1067,10 +1077,10 @@ export const CURRENT_AFFAIRS_TOPICS = [
     id: 'all',
     name: 'All Current Affairs (2026 Mock)',
     icon: '🎯',
-    desc: 'Practice across all 2026 monthly capsules & topics (3,440 Qs)',
+    desc: 'Practice across all 2026 monthly capsules & topics (4,114 Qs)',
     color: '#6366f1',
-    section: '2026 Current Affairs (3,440 Qs)',
-    sectionMarks: '3,440 Qs'
+    section: '2026 Current Affairs (4,114 Qs)',
+    sectionMarks: '4,114 Qs'
   },
   ...CURRENT_AFFAIRS_MONTH_TOPICS,
   ...CURRENT_AFFAIRS_SUBJECT_TOPICS

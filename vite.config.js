@@ -53,8 +53,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,woff2}'],
         // Offline fallback
         navigateFallback: '/index.html',
-        // Max cache size per entry: 5MB
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // Max cache size per entry: 8MB
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         runtimeCaching: [
           // Cache Google Fonts
           {
@@ -100,6 +100,7 @@ export default defineConfig({
           if (id.includes('pyq_2021_questions.json')) return 'pyq-2021';
           if (id.includes('malayalam_questions.json')) return 'data-malayalam';
           if (id.includes('english_questions.json')) return 'data-english';
+          if (id.includes('current_affairs_questions.json')) return 'data-current-affairs';
         },
       },
     },

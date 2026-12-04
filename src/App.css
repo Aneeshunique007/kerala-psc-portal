@@ -713,6 +713,12 @@
 }
 
 /* Main Question Card */
+.practice-question-wrapper {
+  width: 100%;
+  max-width: 860px;
+  min-width: 0;
+}
+
 .question-card {
   max-width: 860px;
   width: 100%;
@@ -3218,7 +3224,13 @@
 
 
 
-  .question-card {
+  .practice-question-wrapper {
+  width: 100%;
+  max-width: 860px;
+  min-width: 0;
+}
+
+.question-card {
     padding: 0.25rem 0;
     border: none;
     background: transparent;

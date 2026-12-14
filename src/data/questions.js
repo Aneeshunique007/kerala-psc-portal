@@ -796,6 +796,16 @@ export const PYQ_TOPICS = [
 // Part II: Current Affairs (Monthly Capsules & Topic-Wise Sections)
 export const CURRENT_AFFAIRS_MONTH_TOPICS = [
   {
+    id: 'ca_govt_schemes',
+    qp_code: 'GOVT-SCHEMES/2026',
+    name: 'സർക്കാർ പദ്ധതികൾ (Govt Schemes, Toofan, Priyadarshini)',
+    icon: '',
+    desc: 'കേരള സർക്കാർ പുതിയ പദ്ധതികൾ 2027, ഓപ്പറേഷൻ തൂഫാൻ, പ്രിയദർശിനി സൗജന്യ യാത്ര & KSRTC',
+    color: '#14b8a6',
+    section: 'Special CA Capsules',
+    sectionMarks: '194 Qs'
+  },
+  {
     id: 'ca_nov',
     qp_code: 'NOV-CA/2026',
     name: 'നവംബർ 2026 (November)',
@@ -984,10 +994,10 @@ export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
     id: 'ca_top_kerala_schemes',
     name: 'കേരള സർക്കാർ പദ്ധതികളും നയങ്ങളും',
     icon: '',
-    desc: 'കുടുംബശ്രീ, കാരുണ്യ, ലൈഫ് മിഷൻ, അതിദാരിദ്ര്യ നിർമ്മാർജ്ജന പദ്ധതികൾ',
+    desc: 'മിഷൻ സമുദ്ര, ഇൻവെസ്റ്റ് കേരളം, പ്രിയദർശിനി, ഓപ്പറേഷൻ തൂഫാൻ, കുടുംബശ്രീ, ലൈഫ് മിഷൻ',
     color: '#14b8a6',
     section: 'Topic-wise Revision',
-    sectionMarks: '234 Qs'
+    sectionMarks: '428 Qs'
   },
   {
     id: 'ca_top_central_schemes',
@@ -1077,10 +1087,10 @@ export const CURRENT_AFFAIRS_TOPICS = [
     id: 'all',
     name: 'All Current Affairs (2026 Mock)',
     icon: '🎯',
-    desc: 'Practice across all 2026 monthly capsules & topics (4,114 Qs)',
+    desc: 'Practice across all 2026 monthly capsules & topics (4,308 Qs)',
     color: '#6366f1',
-    section: '2026 Current Affairs (4,114 Qs)',
-    sectionMarks: '4,114 Qs'
+    section: '2026 Current Affairs (4,308 Qs)',
+    sectionMarks: '4,308 Qs'
   },
   ...CURRENT_AFFAIRS_MONTH_TOPICS,
   ...CURRENT_AFFAIRS_SUBJECT_TOPICS

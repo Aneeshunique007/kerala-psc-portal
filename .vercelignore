@@ -1,0 +1,8 @@
+node_modules
+dist
+pdfs
+MY notes
+scratch_ocr
+*.pdf
+.git
+.env.local

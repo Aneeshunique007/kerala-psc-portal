@@ -76,66 +76,71 @@ export default function SubjectProgressPage({
           {(viewModeOptions || yearOptions) && (
             <div className="subject-progress-controls">
               {viewModeOptions && (
-                <div className="subject-progress-view-switcher" role="group" aria-label={`${title} view`}>
+                <div
+                  className={`subject-progress-view-switcher${yearOptions ? ' with-year-selector' : ''}`}
+                  role="group"
+                  aria-label={`${title} view`}
+                >
                   {viewModeOptions.map(option => (
-                    <button
-                      type="button"
-                      key={option.value}
-                      className={viewMode === option.value ? 'active' : ''}
-                      aria-pressed={viewMode === option.value}
-                      onClick={() => onChangeViewMode(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {yearOptions && (
-                <label className="subject-progress-year-select">
-                  <span>Exam year</span>
-                  <div
-                    className="subject-progress-year-dropdown"
-                    onBlur={event => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setIsYearMenuOpen(false);
-                      }
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="subject-progress-year-trigger"
-                      aria-haspopup="listbox"
-                      aria-expanded={isYearMenuOpen}
-                      onClick={() => setIsYearMenuOpen(open => !open)}
-                      onKeyDown={event => {
-                        if (event.key === 'Escape') setIsYearMenuOpen(false);
-                      }}
-                    >
-                      <span>{selectedYearOption?.shortLabel || selectedYear}</span>
-                      <ChevronDownIcon size={16} className={isYearMenuOpen ? 'open' : ''} />
-                    </button>
-                    {isYearMenuOpen && (
-                      <div className="subject-progress-year-menu" role="listbox" aria-label="Exam year">
-                        {yearOptions.map(year => (
-                          <button
-                            type="button"
-                            key={year.id}
-                            role="option"
-                            aria-selected={selectedYear === year.id}
-                            className={selectedYear === year.id ? 'selected' : ''}
-                            onClick={() => {
-                              onChangeYear(year.id);
-                              setIsYearMenuOpen(false);
+                    <React.Fragment key={option.value}>
+                      <button
+                        type="button"
+                        className={viewMode === option.value ? 'active' : ''}
+                        aria-pressed={viewMode === option.value}
+                        onClick={() => onChangeViewMode(option.value)}
+                      >
+                        {option.label}
+                      </button>
+                      {yearOptions && option.value === 'paper' && (
+                        <label className="subject-progress-year-select">
+                          <span>Exam year</span>
+                          <div
+                            className="subject-progress-year-dropdown"
+                            onBlur={event => {
+                              if (!event.currentTarget.contains(event.relatedTarget)) {
+                                setIsYearMenuOpen(false);
+                              }
                             }}
                           >
-                            <span>{year.label}</span>
-                            <span>{year.count.toLocaleString()} Qs</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </label>
+                            <button
+                              type="button"
+                              className="subject-progress-year-trigger"
+                              aria-haspopup="listbox"
+                              aria-expanded={isYearMenuOpen}
+                              onClick={() => setIsYearMenuOpen(open => !open)}
+                              onKeyDown={event => {
+                                if (event.key === 'Escape') setIsYearMenuOpen(false);
+                              }}
+                            >
+                              <span>{selectedYearOption?.shortLabel || selectedYear}</span>
+                              <ChevronDownIcon size={16} className={isYearMenuOpen ? 'open' : ''} />
+                            </button>
+                            {isYearMenuOpen && (
+                              <div className="subject-progress-year-menu" role="listbox" aria-label="Exam year">
+                                {yearOptions.map(year => (
+                                  <button
+                                    type="button"
+                                    key={year.id}
+                                    role="option"
+                                    aria-selected={selectedYear === year.id}
+                                    className={selectedYear === year.id ? 'selected' : ''}
+                                    onClick={() => {
+                                      onChangeYear(year.id);
+                                      setIsYearMenuOpen(false);
+                                    }}
+                                  >
+                                    <span>{year.label}</span>
+                                    <span>{year.count.toLocaleString()} Qs</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </label>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
               )}
             </div>
           )}

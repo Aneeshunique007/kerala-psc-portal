@@ -381,11 +381,6 @@ export default function RevisionDashboard({
       {/* Hero Banner */}
       <div className="blueprint-hero">
         <div className="blueprint-hero-content">
-          <div className="blueprint-hero-badge">
-            <span className="badge-dot" />
-            <span>Classroom Notes, SCERT &amp; NCERT Revision</span>
-          </div>
-
           <h1 className="blueprint-hero-title">
             Revision & Study Notes
           </h1>

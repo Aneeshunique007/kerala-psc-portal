@@ -52,8 +52,10 @@ import {
   CheckIcon,
   XIcon,
   ChevronDownIcon,
-  LayoutDashboardIcon,
   FileTextIcon,
+  BookOpenIcon,
+  LanguagesIcon,
+  CalendarIcon,
   TargetIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -2479,10 +2481,10 @@ export default function App() {
           <header className="top-nav">
           <div className="top-nav-row-main">
             <div className="nav-left">
-              {/* Navbar Kerala PSC Logo — Mobile Only (sidebar hidden on mobile) */}
+              {/* Kerala PSC logo and home navigation */}
               <button
                 type="button"
-                className={`nav-brand-btn mobile-only ${viewMode === 'blueprint' ? 'active' : ''}`}
+                className={`nav-brand-btn ${viewMode === 'blueprint' ? 'active' : ''}`}
                 onClick={() => setViewMode('blueprint')}
                 title="Go to Homescreen"
               >
@@ -2491,47 +2493,47 @@ export default function App() {
                 </div>
               </button>
 
-              {/* Mobile Subject Toggle - hidden in admin mode */}
+              {/* Subject navigation - hidden in admin mode */}
               {viewMode !== 'admin' ? (
                 <div className="mobile-subject-nav-toggle mobile-only">
-                  <button
-                    type="button"
-                    className={`mob-subj-btn ${isSubjectActive('malayalam') ? 'active' : ''}`}
-                    onClick={() => handleSwitchSubject('malayalam')}
-                  >
-                    MAL
-                  </button>
-                  <button
-                    type="button"
-                    className={`mob-subj-btn ${isSubjectActive('english') ? 'active' : ''}`}
-                    onClick={() => handleSwitchSubject('english')}
-                  >
-                    ENG
-                  </button>
-                  <button
-                    type="button"
-                    className={`mob-subj-btn ${isSubjectActive('current_affairs') ? 'active' : ''}`}
-                    onClick={() => handleSwitchSubject('current_affairs')}
-                  >
-                    CA
-                  </button>
-                  <button
-                    type="button"
-                    className={`mob-subj-btn ${isSubjectActive('pyq') ? 'active' : ''}`}
-                    onClick={() => handleSwitchSubject('pyq')}
-                  >
-                    PYQ
-                  </button>
-                  <button
-                    type="button"
-                    className={`mob-subj-btn ${activeSubject === 'my_notes' && (viewMode === 'revision' || viewMode === 'quiz') ? 'active' : ''}`}
-                    onClick={() => {
-                      handleSwitchSubject('my_notes');
-                      setViewMode('revision');
-                    }}
-                  >
-                    REV
-                  </button>
+                    <button
+                      type="button"
+                      className={`mob-subj-btn ${isSubjectActive('malayalam') ? 'active' : ''}`}
+                      onClick={() => handleSwitchSubject('malayalam')}
+                    >
+                      MAL
+                    </button>
+                    <button
+                      type="button"
+                      className={`mob-subj-btn ${isSubjectActive('english') ? 'active' : ''}`}
+                      onClick={() => handleSwitchSubject('english')}
+                    >
+                      ENG
+                    </button>
+                    <button
+                      type="button"
+                      className={`mob-subj-btn ${isSubjectActive('current_affairs') ? 'active' : ''}`}
+                      onClick={() => handleSwitchSubject('current_affairs')}
+                    >
+                      CA
+                    </button>
+                    <button
+                      type="button"
+                      className={`mob-subj-btn ${isSubjectActive('pyq') ? 'active' : ''}`}
+                      onClick={() => handleSwitchSubject('pyq')}
+                    >
+                      PYQ
+                    </button>
+                    <button
+                      type="button"
+                      className={`mob-subj-btn ${activeSubject === 'my_notes' && (viewMode === 'revision' || viewMode === 'quiz') ? 'active' : ''}`}
+                      onClick={() => {
+                        handleSwitchSubject('my_notes');
+                        setViewMode('revision');
+                      }}
+                    >
+                      REV
+                    </button>
                 </div>
               ) : (
                 <div className="mobile-admin-title mobile-only">
@@ -2540,29 +2542,57 @@ export default function App() {
                 </div>
               )}
 
-              {/* Desktop View: Active Topic Pill */}
-              {viewMode === 'admin' ? null : viewMode === 'blueprint' ? (
-                <div className="current-topic-pill desktop-only blueprint-nav-pill">
-                  <LayoutDashboardIcon size={15} />
-                  <strong>Progress Dashboard</strong>
-                </div>
-              ) : viewMode === 'bookmarks' ? (
-                <div className="current-topic-pill desktop-only">
-                  <BookmarkIcon size={15} />
-                  <strong>Bookmarks Library</strong>
-                </div>
-              ) : viewMode === 'revision' ? (
-                <div className="current-topic-pill desktop-only">
-                  <NotebookIcon size={15} />
-                  <strong>Revision Dashboard</strong>
-                </div>
-              ) : (
-                <div className="current-topic-pill desktop-only">
-                  {isRepeatOnlyMode ? <RotateIcon size={15} /> : <TargetIcon size={15} />}
-                  <strong>{isRepeatOnlyMode ? 'Review Queue' : currentTopicData.name}</strong>
-                </div>
-              )}
             </div>
+
+            {viewMode !== 'admin' && (
+              <div className="desktop-subject-nav-row desktop-only">
+                <div className="desktop-subject-nav-toggle" aria-label="Select subject">
+                  <button
+                    type="button"
+                    className={`nav-btn nav-subject-btn nav-subject-malayalam ${isSubjectActive('malayalam') ? 'active' : ''}`}
+                    onClick={() => handleSwitchSubject('malayalam')}
+                  >
+                    <BookOpenIcon size={16} className="nav-icon-blue" />
+                    <span>Malayalam</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-btn nav-subject-btn nav-subject-english ${isSubjectActive('english') ? 'active' : ''}`}
+                    onClick={() => handleSwitchSubject('english')}
+                  >
+                    <LanguagesIcon size={16} className="nav-icon-green" />
+                    <span>English</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-btn nav-subject-btn nav-subject-current-affairs ${isSubjectActive('current_affairs') ? 'active' : ''}`}
+                    onClick={() => handleSwitchSubject('current_affairs')}
+                  >
+                    <CalendarIcon size={16} className="nav-icon-gold" />
+                    <span>Current Affairs</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-btn nav-subject-btn nav-subject-pyq ${isSubjectActive('pyq') ? 'active' : ''}`}
+                    onClick={() => handleSwitchSubject('pyq')}
+                  >
+                    <FileTextIcon size={16} className="nav-icon-cyan" />
+                    <span>PYQ</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-btn nav-subject-btn nav-subject-revision ${activeSubject === 'my_notes' && (viewMode === 'revision' || viewMode === 'quiz') ? 'active' : ''}`}
+                    onClick={() => {
+                      handleSwitchSubject('my_notes');
+                      setViewMode('revision');
+                    }}
+                  >
+                    <NotebookIcon size={16} className="nav-icon-emerald" />
+                    <span>Revision</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="nav-right">
               {/* Admin Center Navbar Button */}
@@ -2670,9 +2700,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* Keep topic selection available on mobile while practicing. */}
+          {/* Keep topic selection available while practicing. */}
           {viewMode === 'quiz' && (
-            <div className="mobile-topic-bar mobile-only">
+            <div className="mobile-topic-bar">
             <button
               type="button"
               className={`custom-topic-trigger ${topicDropdownOpen ? 'active' : ''}`}

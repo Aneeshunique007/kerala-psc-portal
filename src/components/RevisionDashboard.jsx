@@ -383,7 +383,7 @@ export default function RevisionDashboard({
         <div className="blueprint-hero-content">
           <div className="blueprint-hero-badge">
             <span className="badge-dot" />
-            <span>Classroom Notes & SCERT Syllabus Revision • Kerala PSC</span>
+            <span>Classroom Notes, SCERT &amp; NCERT Revision</span>
           </div>
 
           <h1 className="blueprint-hero-title">
@@ -442,32 +442,6 @@ export default function RevisionDashboard({
         >
           Topics
         </button>
-      </div>
-
-      {/* Compact Tab Progress Bar (SCERT / NCERT / Topics) */}
-      <div className="revision-card-progress-section" style={{ marginTop: '0.25rem', marginBottom: '0.25rem' }}>
-        <div className="revision-card-progress-labels">
-          <span className="revision-card-learned-text">
-            <strong className="learned-highlight">{tabStats.solvedQs}</strong> / {tabStats.totalQs} Learned
-            {tabStats.totalItems > 0 && (
-              <span style={{ opacity: 0.75 }}>
-                {' '}• {tabStats.completed} / {tabStats.totalItems} {activeTab === 'topics' ? 'Topics' : 'Chapters'} Completed
-              </span>
-            )}
-          </span>
-          <span className="revision-card-percent-text">{tabStats.masteryPercent}%</span>
-        </div>
-        <div className="revision-card-progress-bar">
-          <div
-            className="revision-card-progress-fill"
-            style={{
-              width: `${tabStats.masteryPercent}%`,
-              background: activeTab === 'topics'
-                ? undefined
-                : 'linear-gradient(90deg, #10b981, #34d399)'
-            }}
-          />
-        </div>
       </div>
 
       {/* Integrated Live Search Bar */}
@@ -623,7 +597,7 @@ export default function RevisionDashboard({
                   NCERT Class 11 (Plus One) and Class 12 (Plus Two) textbook chapters for Degree & Plus Two level Kerala PSC exams.
                 </p>
               </div>
-              <span className="bp-section-badge badge-gk" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+              <span className="bp-section-badge badge-gk">
                 {filteredNcertChapters.length} {filteredNcertChapters.length === 1 ? 'Chapter' : 'Chapters'}
               </span>
             </div>
@@ -689,10 +663,10 @@ export default function RevisionDashboard({
                   const chapterPercent = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
 
                   return (
-                    <div key={chapter.id} className="bp-topic-card revision-bp-card" style={{ borderLeft: '3px solid #10b981' }}>
+                    <div key={chapter.id} className="bp-topic-card revision-bp-card">
                       <div className="bp-topic-top">
                         <div className="bp-topic-identity">
-                          <span className="bp-topic-num-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+                          <span className="bp-topic-num-badge">
                             {chapter.std || 'NCERT'}
                           </span>
                           <div className="bp-topic-title-group">
@@ -703,7 +677,7 @@ export default function RevisionDashboard({
                             )}
                           </div>
                         </div>
-                        <span className="bp-topic-marks-pill" style={{ color: '#10b981', background: 'rgba(16, 185, 129, 0.1)' }}>
+                        <span className="bp-topic-marks-pill">
                           {total} Qs
                         </span>
                       </div>
@@ -718,7 +692,7 @@ export default function RevisionDashboard({
                         <div className="revision-card-progress-bar">
                           <div
                             className="revision-card-progress-fill"
-                            style={{ width: `${chapterPercent}%`, background: 'linear-gradient(90deg, #10b981, #34d399)' }}
+                            style={{ width: `${chapterPercent}%` }}
                           />
                         </div>
                       </div>
@@ -738,7 +712,6 @@ export default function RevisionDashboard({
                           <button
                             type="button"
                             className="bp-practice-action-btn"
-                            style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
                             onClick={() => onStartTopic(chapter.id)}
                             title={`Start practicing ${chapter.name}`}
                           >
@@ -766,10 +739,10 @@ export default function RevisionDashboard({
                   {selectedScertClass === 'all' ? 'SCERT Textbooks (Class 5–10)' : `SCERT Class ${selectedScertClass}`}
                 </h2>
                 <p className="bp-section-desc">
-                  Official SCERT syllabus textbook chapters with comprehensive theory, concepts & verified Kerala PSC arithmetic numerical problems.
+                  SCERT textbook chapters with theory, concepts & verified Kerala PSC arithmetic numerical problems.
                 </p>
               </div>
-              <span className="bp-section-badge badge-gk" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+              <span className="bp-section-badge badge-gk">
                 {filteredScertChapters.length} {filteredScertChapters.length === 1 ? 'Chapter' : 'Chapters'}
               </span>
             </div>
@@ -878,10 +851,10 @@ export default function RevisionDashboard({
                   const theoryCount = fullChapterQs.filter(q => !isQuestionMaths(q)).length;
 
                   return (
-                    <div key={chapter.id} className="bp-topic-card revision-bp-card" style={{ borderLeft: '3px solid #10b981' }}>
+                    <div key={chapter.id} className="bp-topic-card revision-bp-card">
                       <div className="bp-topic-top">
                         <div className="bp-topic-identity">
-                          <span className="bp-topic-num-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+                          <span className="bp-topic-num-badge">
                             {chapter.std || 'SCERT'}
                           </span>
                           <div className="bp-topic-title-group">
@@ -892,7 +865,7 @@ export default function RevisionDashboard({
                             )}
                           </div>
                         </div>
-                        <span className="bp-topic-marks-pill" style={{ color: '#10b981', background: 'rgba(16, 185, 129, 0.1)' }}>
+                        <span className="bp-topic-marks-pill">
                           {total} Qs
                         </span>
                       </div>
@@ -907,7 +880,7 @@ export default function RevisionDashboard({
                         <div className="revision-card-progress-bar">
                           <div
                             className="revision-card-progress-fill"
-                            style={{ width: `${chapterPercent}%`, background: 'linear-gradient(90deg, #10b981, #34d399)' }}
+                            style={{ width: `${chapterPercent}%` }}
                           />
                         </div>
                       </div>
@@ -931,7 +904,6 @@ export default function RevisionDashboard({
                           <button
                             type="button"
                             className="bp-practice-action-btn"
-                            style={{ background: 'linear-gradient(90deg, #059669, #10b981)' }}
                             onClick={() => onStartTopic(chapter.id)}
                             title={`Start practicing ${chapter.name}`}
                           >

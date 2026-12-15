@@ -20,8 +20,8 @@ import { soundFX } from './utils/soundEffects';
 import AuthModal from './components/AuthModal';
 import ProfileModal from './components/ProfileModal';
 import ConfirmModal from './components/ConfirmModal';
-import SyllabusModal from './components/SyllabusModal';
 import BlueprintDashboard from './components/BlueprintDashboard';
+import SubjectProgressPage from './components/SubjectProgressPage';
 import MockExamPage from './components/MockExamPage';
 import FormattedQuestion from './components/FormattedQuestion';
 import BookmarksPage from './components/BookmarksPage';
@@ -31,7 +31,6 @@ import InviteGate from './components/InviteGate';
 import AdminPanel from './components/AdminPanel';
 import AdminLoginModal from './components/AdminLoginModal';
 import AdminDashboardView from './components/AdminDashboardView';
-import TopicNotes from './components/TopicNotes';
 import RevisionDashboard from './components/RevisionDashboard';
 import { cleanExplanation } from './utils/cleanExplanation';
 import {
@@ -169,7 +168,6 @@ export default function App() {
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showSyllabusModal, setShowSyllabusModal] = useState(false);
   // Admin / Invite Gate state
   const [showInviteGate, setShowInviteGate] = useState(false);
   const [pendingInviteCode, setPendingInviteCode] = useState(null);
@@ -963,14 +961,12 @@ export default function App() {
     setHistoryPointer(-1);
     if (subject === 'my_notes') {
       setViewMode('revision');
-    } else if (subject === 'pyq' && pyqViewMode === 'paper') {
-      setViewMode('quiz');
     } else {
-      setViewMode(subject === 'malayalam' || subject === 'english' || subject === 'pyq' || subject === 'current_affairs' ? 'notes' : 'quiz');
+      setViewMode('subject');
     }
   };
 
-  const handleSelectPyqMode = (mode, yearOverride = selectedYear) => {
+  const handleSelectPyqMode = (mode, yearOverride = selectedYear, showSubjectProgress = true) => {
     setPyqViewMode(mode);
     localStorage.setItem('psc_pyq_view_mode', mode);
     setActiveSubject('pyq');
@@ -984,14 +980,13 @@ export default function App() {
       const isCurrentValidPaper = papersForYear.some(p => p.id === selectedTopic);
       const nextPaperId = isCurrentValidPaper ? selectedTopic : (papersForYear[0]?.id || 'all');
       setSelectedTopic(nextPaperId);
-      setViewMode('quiz');
     } else {
       if (String(selectedTopic).startsWith('qp:')) {
         setSelectedTopic('all');
-        setViewMode('notes');
-      } else if (viewMode !== 'quiz' && viewMode !== 'notes') {
-        setViewMode('notes');
       }
+    }
+    if (showSubjectProgress) {
+      setViewMode('subject');
     }
   };
 
@@ -1016,14 +1011,7 @@ export default function App() {
         roundRobinIndexRef.current = 0;
       }
     }
-    setViewMode(
-      subject === 'malayalam'
-        || subject === 'english'
-        || subject === 'current_affairs'
-        || (subject === 'pyq' && !String(topicId).startsWith('qp:'))
-        ? 'notes'
-        : 'quiz'
-    );
+    setViewMode('quiz');
     setIsRepeatOnlyMode(false);
     setTopicDropdownOpen(false);
     setMobileSidebarOpen(false);
@@ -1040,42 +1028,6 @@ export default function App() {
   const handleStartMockFromBlueprint = () => {
     setPreviousViewMode(viewMode);
     setViewMode('mock');
-  };
-
-  const questionCountsMap = {
-    malayalam: QUESTION_BANK.length,
-    english: ENGLISH_QUESTION_BANK.length,
-    current_affairs: CURRENT_AFFAIRS_QUESTION_BANK.length,
-    pyq: PYQ_QUESTION_BANK.length,
-    my_notes: MY_NOTES_QUESTION_BANK.length,
-    pq_kerala_history: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_kerala_history').length,
-    pq_indian_history: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_indian_history').length,
-    pq_world_history: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_world_history').length,
-    pq_history: PYQ_QUESTION_BANK.filter(q => ['pq_kerala_history', 'pq_indian_history', 'pq_world_history'].includes(q.topic)).length,
-    pq_basic_geography: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_basic_geography').length,
-    pq_indian_geography: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_indian_geography').length,
-    pq_kerala_geography: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_kerala_geography').length,
-    pq_geography: PYQ_QUESTION_BANK.filter(q => ['pq_basic_geography', 'pq_indian_geography', 'pq_kerala_geography'].includes(q.topic)).length,
-    pq_economics: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_economics').length,
-    pq_constitution: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_constitution').length,
-    pq_kerala_governance: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_kerala_governance').length,
-    pq_biology: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_biology').length,
-    pq_physics: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_physics').length,
-    pq_chemistry: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_chemistry').length,
-    pq_science: PYQ_QUESTION_BANK.filter(q => ['pq_biology', 'pq_physics', 'pq_chemistry'].includes(q.topic)).length,
-    pq_arts_culture: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_arts_culture').length,
-    pq_sports: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_sports').length,
-    pq_literature_cinema: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_literature_cinema').length,
-    pq_arts_sports: PYQ_QUESTION_BANK.filter(q => ['pq_arts_culture', 'pq_sports', 'pq_literature_cinema'].includes(q.topic)).length,
-    pq_computer: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_computer').length,
-    pq_acts_laws: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_acts_laws').length,
-    pq_current_affairs: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_current_affairs').length,
-    pq_arithmetic: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_arithmetic').length,
-    pq_mental_ability: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_mental_ability').length,
-    pq_maths: PYQ_QUESTION_BANK.filter(q => ['pq_arithmetic', 'pq_mental_ability'].includes(q.topic)).length,
-    pq_english_grammar: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_english_grammar').length,
-    pq_english_vocabulary: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_english_vocabulary').length,
-    pq_malayalam: PYQ_QUESTION_BANK.filter(q => q.topic === 'pq_malayalam').length
   };
 
   // Stats & repeat queues for current active user
@@ -1270,38 +1222,38 @@ export default function App() {
 
   // Topic matching uses the module-level MALAYALAM_TOPIC_ALIASES (one topic per question)
 
-  const matchesTopic = (question, targetTopicId) => {
+  const matchesTopic = (question, targetTopicId, subject = activeSubject) => {
     if (!question) return false;
     if (targetTopicId === 'all') {
-      if (activeSubject === 'pyq') {
+      if (subject === 'pyq') {
         return !isMathsQuestion(question);
       }
-      if (activeSubject === 'my_notes' && !scertIncludeMaths) {
+      if (subject === 'my_notes' && !scertIncludeMaths) {
         return !isMathsQuestion(question);
       }
       return true;
     }
-    if (activeSubject === 'my_notes') {
+    if (subject === 'my_notes') {
       if (String(targetTopicId).startsWith('scert_') && !scertIncludeMaths && isMathsQuestion(question)) {
         return false;
       }
       return question.topic === targetTopicId;
     }
-    if (activeSubject === 'current_affairs') {
+    if (subject === 'current_affairs') {
       const caTopic = CURRENT_AFFAIRS_TOPICS.find(t => t.id === targetTopicId);
       if (caTopic && caTopic.qp_code) {
         return question.qp_code === caTopic.qp_code;
       }
       return question.category === targetTopicId || question.topic === targetTopicId;
     }
-    if (activeSubject === 'english' || activeSubject === 'pyq') {
-      if (activeSubject === 'pyq' && String(targetTopicId).startsWith('qp:')) {
+    if (subject === 'english' || subject === 'pyq') {
+      if (subject === 'pyq' && String(targetTopicId).startsWith('qp:')) {
         if (!pyqPaperIncludeMaths && isMathsQuestion(question)) {
           return false;
         }
         return question.qp_code === String(targetTopicId).slice(3);
       }
-      if (activeSubject === 'pyq') {
+      if (subject === 'pyq') {
         if (targetTopicId === 'pq_history') return ['pq_kerala_history', 'pq_indian_history', 'pq_world_history'].includes(question.topic);
         if (targetTopicId === 'pq_geography') return ['pq_basic_geography', 'pq_indian_geography', 'pq_kerala_geography'].includes(question.topic);
         if (targetTopicId === 'pq_science') return ['pq_biology', 'pq_physics', 'pq_chemistry'].includes(question.topic);
@@ -1338,6 +1290,85 @@ export default function App() {
     const solved = topicQuestions.filter(q => userSolvedSet.has(q.id)).length;
     return { solved, total };
   };
+
+  const dashboardTopicProgress = useMemo(() => {
+    const learnedQuestions = new Set(currentUser?.learnedQuestions || []);
+    const groups = [
+      { subject: 'malayalam', topics: SYLLABUS_TOPICS, bank: QUESTION_BANK },
+      { subject: 'english', topics: ENGLISH_SYLLABUS_TOPICS, bank: ENGLISH_QUESTION_BANK },
+      {
+        subject: 'current_affairs',
+        topics: [
+          CURRENT_AFFAIRS_TOPICS[0],
+          ...(caViewMode === 'month' ? CURRENT_AFFAIRS_MONTH_TOPICS : CURRENT_AFFAIRS_SUBJECT_TOPICS)
+        ],
+        bank: CURRENT_AFFAIRS_QUESTION_BANK
+      },
+      { subject: 'pyq', topics: PYQ_TOPICS, bank: PYQ_QUESTION_BANK },
+      { subject: 'my_notes', topics: MY_NOTES_TOPICS, bank: MY_NOTES_QUESTION_BANK }
+    ];
+
+    return Object.fromEntries(groups.map(({ subject, topics, bank }) => [
+      subject,
+      topics
+        .filter(topic => topic.id !== 'all')
+        .map(topic => {
+          const questions = bank.filter(question => matchesTopic(question, topic.id, subject));
+          const learned = questions.filter(question => learnedQuestions.has(question.id)).length;
+          return {
+            id: topic.id,
+            name: topic.name,
+            total: questions.length,
+            learned,
+            percent: questions.length > 0 ? Math.round((learned / questions.length) * 100) : 0
+          };
+        })
+        .filter(topic => topic.total > 0)
+    ]));
+  }, [currentUser?.learnedQuestions, scertIncludeMaths, caViewMode]);
+
+  const subjectPageProgress = useMemo(() => {
+    const learnedQuestions = new Set(currentUser?.learnedQuestions || []);
+    const yearBank = activeSubject === 'pyq' && selectedYear !== 'all'
+      ? currentQuestionBank.filter(question =>
+          question.year === selectedYear || String(question.id || '').includes(`_${selectedYear}_`)
+        )
+      : currentQuestionBank;
+    const availableQuestions = yearBank.filter(question =>
+      matchesTopic(question, 'all', activeSubject)
+    );
+    const topics = currentSyllabusTopics
+      .filter(topic => topic.id !== 'all')
+      .map(topic => {
+        const questions = yearBank.filter(question =>
+          matchesTopic(question, topic.id, activeSubject)
+        );
+        const learned = questions.filter(question => learnedQuestions.has(question.id)).length;
+        return {
+          id: topic.id,
+          name: topic.name,
+          total: questions.length,
+          learned,
+          percent: questions.length > 0 ? Math.round((learned / questions.length) * 100) : 0
+        };
+      })
+      .filter(topic => topic.total > 0);
+
+    return {
+      topics,
+      learnedQuestions: availableQuestions.filter(question => learnedQuestions.has(question.id)).length,
+      totalQuestions: availableQuestions.length,
+      completedTopics: topics.filter(topic => topic.percent === 100).length
+    };
+  }, [
+    activeSubject,
+    currentQuestionBank,
+    currentSyllabusTopics,
+    currentUser?.learnedQuestions,
+    selectedYear,
+    scertIncludeMaths,
+    pyqPaperIncludeMaths
+  ]);
 
   const isInActiveSubject = (qId) => {
     if (activeSubject === 'english') return ENGLISH_QUESTION_BANK.some(eq => eq.id === qId) || String(qId).startsWith('eng_');
@@ -2022,8 +2053,22 @@ export default function App() {
     ? CURRENT_AFFAIRS_TOPICS.find(t => t.id === selectedTopic)
     : currentSyllabusTopics.find(t => t.id === selectedTopic)) || currentSyllabusTopics[0];
   const currentTopicProgress = getTopicCounts(selectedTopic);
-  const isPracticeMode = viewMode === 'quiz' || viewMode === 'notes' || viewMode === 'revision';
+  const isPracticeMode = viewMode === 'subject' || viewMode === 'quiz' || viewMode === 'revision';
   const isSubjectActive = (subjectKey) => isPracticeMode && activeSubject === subjectKey;
+  const subjectProgressTitle = activeSubject === 'english'
+    ? 'General English'
+    : activeSubject === 'current_affairs'
+    ? 'Current Affairs 2026'
+    : activeSubject === 'pyq'
+    ? 'Previous Year Questions'
+    : activeSubject === 'my_notes'
+    ? 'Revision & Study Notes'
+    : 'Malayalam';
+  const subjectCompletionLabel = activeSubject === 'pyq' && pyqViewMode === 'paper'
+    ? 'Papers Complete'
+    : activeSubject === 'current_affairs' && caViewMode === 'month'
+    ? 'Capsules Complete'
+    : 'Topics Complete';
 
   return (
     <div className={`app-container${viewMode === 'admin' ? ' admin-mode' : ''}${viewMode === 'mock' ? ' mock-mode' : ''}`}>
@@ -2088,7 +2133,7 @@ export default function App() {
               setIsRepeatOnlyMode(false);
               setMobileSidebarOpen(false);
             }}
-            title="Go to Blueprint Home Dashboard"
+            title="Go to Progress Dashboard"
           >
             {/* Kerala PSC Logo Image */}
             <div className="sidebar-brand-seal">
@@ -2165,6 +2210,7 @@ export default function App() {
                         if (activeSubject !== 'current_affairs') {
                           handleSwitchSubject('current_affairs');
                         }
+                        setViewMode('subject');
                         setSidebarCaDropdownOpen(false);
                       }}
                     >
@@ -2185,6 +2231,7 @@ export default function App() {
                         if (activeSubject !== 'current_affairs') {
                           handleSwitchSubject('current_affairs');
                         }
+                        setViewMode('subject');
                         setSidebarCaDropdownOpen(false);
                       }}
                     >
@@ -2250,10 +2297,10 @@ export default function App() {
                               if (pyqViewMode === 'paper') {
                                 const firstPaper = (PYQ_PAPER_TOPICS_BY_YEAR[yr.id] || [])[0]?.id || 'all';
                                 setSelectedTopic(firstPaper);
-                                setViewMode('quiz');
+                                setViewMode('subject');
                               } else if (activeSubject !== 'pyq') {
                                 setSelectedTopic('all');
-                                setViewMode('notes');
+                                setViewMode('subject');
                               }
                               setSidebarYearDropdownOpen(false);
                             }}
@@ -2343,27 +2390,17 @@ export default function App() {
         </div>
 
 
-        {/* Topics List */}
-        <div className="topics-list">
-          {currentSyllabusTopics.map((topic, idx) => {
+        {/* Topic filters remain available while practicing. */}
+        {viewMode === 'quiz' && <div className="topics-list">
+          {currentSyllabusTopics.map((topic) => {
             const { solved, total } = getTopicCounts(topic.id);
             const isActive = selectedTopic === topic.id
               && !isRepeatOnlyMode
-              && (viewMode === 'quiz' || viewMode === 'notes');
+              && viewMode === 'quiz';
             const progressPercent = total > 0 ? Math.min(100, Math.max(solved > 0 ? 3 : 0, (solved / total) * 100)) : 0;
-            const prevTopic = idx > 0 ? currentSyllabusTopics[idx - 1] : null;
-            const isNewSection = topic.section && (!prevTopic || prevTopic.section !== topic.section);
 
             return (
               <React.Fragment key={topic.id}>
-                {isNewSection && (
-                  <div className="sidebar-section-divider">
-                    <span className="sidebar-section-title">{topic.section}</span>
-                    {topic.sectionMarks && (
-                      <span className="sidebar-section-marks-badge">{topic.sectionMarks}</span>
-                    )}
-                  </div>
-                )}
                 <div
                   role="button"
                   tabIndex={0}
@@ -2389,7 +2426,6 @@ export default function App() {
                   <div className="topic-details">
                     <div className="topic-name-row">
                       <div className="topic-name">{topic.name}</div>
-                      {topic.marks && <span className="topic-marks-pill">{topic.marks}</span>}
                     </div>
                     <div className="topic-count">
                       <span style={{ color: solved > 0 ? '#38bdf8' : '#94a3b8', fontWeight: 600 }}>
@@ -2424,6 +2460,7 @@ export default function App() {
             );
           })}
         </div>
+        }
       </aside>
 
       {/* Mobile Drawer Backdrop */}
@@ -2507,7 +2544,7 @@ export default function App() {
               {viewMode === 'admin' ? null : viewMode === 'blueprint' ? (
                 <div className="current-topic-pill desktop-only blueprint-nav-pill">
                   <LayoutDashboardIcon size={15} />
-                  <strong>LDC 100-Mark Blueprint Dashboard</strong>
+                  <strong>Progress Dashboard</strong>
                 </div>
               ) : viewMode === 'bookmarks' ? (
                 <div className="current-topic-pill desktop-only">
@@ -2633,8 +2670,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Keep topic selection available on mobile while reading notes or practicing. */}
-          {(viewMode === 'quiz' || viewMode === 'notes') && (
+          {/* Keep topic selection available on mobile while practicing. */}
+          {viewMode === 'quiz' && (
             <div className="mobile-topic-bar mobile-only">
             <button
               type="button"
@@ -2735,7 +2772,6 @@ export default function App() {
                                 if (pyqViewMode === 'paper') {
                                   const firstPaper = (PYQ_PAPER_TOPICS_BY_YEAR[yr.id] || [])[0]?.id || 'all';
                                   setSelectedTopic(firstPaper);
-                                  setViewMode('quiz');
                                 }
                               }}
                             >
@@ -2748,14 +2784,14 @@ export default function App() {
                         <button
                           type="button"
                           className={`dropdown-ca-chip ${pyqViewMode === 'topic' ? 'active' : ''}`}
-                          onClick={() => handleSelectPyqMode('topic')}
+                          onClick={() => handleSelectPyqMode('topic', selectedYear, false)}
                         >
                           Topic-wise ({PYQ_TOPICS.length - 1})
                         </button>
                         <button
                           type="button"
                           className={`dropdown-ca-chip ${pyqViewMode === 'paper' ? 'active' : ''}`}
-                          onClick={() => handleSelectPyqMode('paper')}
+                          onClick={() => handleSelectPyqMode('paper', selectedYear, false)}
                         >
                           Qn Paper-wise ({currentYearPapers.length})
                         </button>
@@ -3013,7 +3049,52 @@ export default function App() {
               currentUser={currentUser}
               onStartPractice={handleStartPracticeFromBlueprint}
               onStartMock={handleStartMockFromBlueprint}
-              questionCounts={questionCountsMap}
+              topicProgress={dashboardTopicProgress}
+              onOpenRevision={() => {
+                handleSwitchSubject('my_notes');
+                setViewMode('revision');
+              }}
+            />
+          ) : viewMode === 'subject' ? (
+            <SubjectProgressPage
+              title={subjectProgressTitle}
+              topics={subjectPageProgress.topics}
+              learnedQuestions={subjectPageProgress.learnedQuestions}
+              totalQuestions={subjectPageProgress.totalQuestions}
+              completedTopics={subjectPageProgress.completedTopics}
+              completionLabel={subjectCompletionLabel}
+              progressSectionTitle={
+                activeSubject === 'current_affairs' && caViewMode === 'month'
+                  ? 'Capsule'
+                  : activeSubject === 'pyq' && pyqViewMode === 'paper'
+                  ? 'Question Paper'
+                  : 'Topic'
+              }
+              viewMode={activeSubject === 'current_affairs' ? caViewMode : activeSubject === 'pyq' ? pyqViewMode : undefined}
+              viewModeOptions={
+                activeSubject === 'current_affairs'
+                  ? [{ value: 'month', label: 'Month-wise' }, { value: 'topic', label: 'Topic-wise' }]
+                  : activeSubject === 'pyq'
+                  ? [{ value: 'paper', label: 'Qn Paper-wise' }, { value: 'topic', label: 'Topic-wise' }]
+                  : null
+              }
+              yearOptions={activeSubject === 'pyq' && pyqViewMode === 'paper' ? PYQ_YEARS : null}
+              selectedYear={selectedYear}
+              onChangeYear={(year) => {
+                setSelectedYear(year);
+                if (pyqViewMode === 'paper') {
+                  setSelectedTopic((PYQ_PAPER_TOPICS_BY_YEAR[year] || [])[0]?.id || 'all');
+                }
+              }}
+              onChangeViewMode={(mode) => {
+                if (activeSubject === 'current_affairs') {
+                  setCaViewMode(mode);
+                  localStorage.setItem('psc_ca_view_mode', mode);
+                } else if (activeSubject === 'pyq') {
+                  handleSelectPyqMode(mode, selectedYear, false);
+                }
+              }}
+              onPracticeTopic={(topicId) => handleChooseTopic(activeSubject, topicId)}
             />
           ) : viewMode === 'bookmarks' ? (
             <BookmarksPage
@@ -3073,12 +3154,6 @@ export default function App() {
                 setViewMode('quiz');
               }}
               onBackToHome={() => setViewMode('blueprint')}
-            />
-          ) : viewMode === 'notes' ? (
-            <TopicNotes
-              subject={activeSubject}
-              topicId={selectedTopic}
-              onProceed={() => setViewMode('quiz')}
             />
           ) : currentQuestion ? (
             <div className="practice-question-wrapper">
@@ -3469,7 +3544,7 @@ export default function App() {
                 <TrophyIcon size={44} />
               </div>
               <h2>{String(selectedTopic).startsWith('qp:') ? 'Question Paper Completed!' : 'Topic Completely Mastered!'}</h2>
-              <p>Every question here has been answered correctly and all repeats are finished. Switch topics or practice another syllabus section.</p>
+              <p>Every question here has been answered correctly and all repeats are finished. Switch topics or choose another subject to practice.</p>
               <div className="empty-state-actions">
                 {activeSubject === 'my_notes' && (
                   <button
@@ -3532,16 +3607,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      {/* LDC Official Syllabus Modal */}
-      {showSyllabusModal && (
-        <SyllabusModal
-          isOpen={showSyllabusModal}
-          onClose={() => setShowSyllabusModal(false)}
-          onSelectSubjectTopic={handleSelectSubjectTopic}
-        />
-      )}
-
 
       {/* Themed Confirmation Modal */}
       <ConfirmModal

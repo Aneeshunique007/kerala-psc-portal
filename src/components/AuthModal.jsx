@@ -207,7 +207,7 @@ export default function AuthModal({
           </div>
 
           <h2 className="auth-portal-title">Kerala PSC Portal</h2>
-          <p className="auth-portal-subtitle">Official Syllabus Practice &amp; Real-time Analytics</p>
+          <p className="auth-portal-subtitle">Kerala PSC Practice &amp; Progress Analytics</p>
 
           <div className="auth-pill-badges">
             <span className="auth-badge-pill gold">മലയാളം (10 Marks)</span>

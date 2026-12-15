@@ -796,16 +796,6 @@ export const PYQ_TOPICS = [
 // Part II: Current Affairs (Monthly Capsules & Topic-Wise Sections)
 export const CURRENT_AFFAIRS_MONTH_TOPICS = [
   {
-    id: 'ca_govt_schemes',
-    qp_code: 'GOVT-SCHEMES/2026',
-    name: 'സർക്കാർ പദ്ധതികൾ (Govt Schemes, Toofan, Priyadarshini)',
-    icon: '',
-    desc: 'കേരള സർക്കാർ പുതിയ പദ്ധതികൾ 2027, ഓപ്പറേഷൻ തൂഫാൻ, പ്രിയദർശിനി സൗജന്യ യാത്ര & KSRTC',
-    color: '#14b8a6',
-    section: 'Special CA Capsules',
-    sectionMarks: '194 Qs'
-  },
-  {
     id: 'ca_nov',
     qp_code: 'NOV-CA/2026',
     name: 'നവംബർ 2026 (November)',
@@ -918,6 +908,16 @@ export const CURRENT_AFFAIRS_MONTH_TOPICS = [
 ];
 
 export const CURRENT_AFFAIRS_SUBJECT_TOPICS = [
+  {
+    id: 'ca_govt_schemes',
+    qp_code: 'GOVT-SCHEMES/2026',
+    name: 'സർക്കാർ പദ്ധതികൾ (Govt Schemes, Toofan, Priyadarshini)',
+    icon: '',
+    desc: 'കേരള സർക്കാർ പുതിയ പദ്ധതികൾ 2027, ഓപ്പറേഷൻ തൂഫാൻ, പ്രിയദർശിനി സൗജന്യ യാത്ര & KSRTC',
+    color: '#14b8a6',
+    section: 'Topic-wise Revision',
+    sectionMarks: '194 Qs'
+  },
   {
     id: 'ca_top_sports_cf',
     name: 'കായികം: ക്രിക്കറ്റ് & ഫുട്ബോൾ',
